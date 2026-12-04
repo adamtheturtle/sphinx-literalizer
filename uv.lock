@@ -2383,15 +2383,16 @@ wheels = [
 
 [[package]]
 name = "sphinx-combine"
-version = "2026.8.23.1"
+version = "2026.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils" },
     { name = "sphinx" },
+    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7d/f1/f7679b6c9b31ec3d6f78454338977847b5aa21ebf3edb3c95de48a97956f/sphinx_combine-2026.8.23.1.tar.gz", hash = "sha256:1195c726487119ac8dba2a513d65bda730ccac0330b58142a1edbdca8d9dacfc", size = 30030, upload-time = "2026-08-23T13:37:40.536Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b6/26/732fc202e172bed11c2f5ed8c9a8c0242e0f1e3ecd2e73e6040d960a7f87/sphinx_combine-2026.12.1.tar.gz", hash = "sha256:6193c900b22f7f950d587f527982d93544fbdc76bf281a0bd57ce284492447be", size = 31173, upload-time = "2026-12-01T18:16:20.43Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6d/2a/f6260cdb172af5f2f0f8db4dfa59dd1596d20d8d9d266dd800675fb787b8/sphinx_combine-2026.8.23.1-py3-none-any.whl", hash = "sha256:c8b930dba3229894a5d60a33a3a365192a9e161af5c2029fbb78b4adc90194eb", size = 12190, upload-time = "2026-08-23T13:37:39.469Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/00/bb7f63a40c45743a0c9a41d0d92b70beda94b9852139421536df4f85a5df/sphinx_combine-2026.12.1-py3-none-any.whl", hash = "sha256:0c0db56399b88b3315860582ab8a901c136a912712948c64995d0a662a05b052", size = 11984, upload-time = "2026-12-01T18:16:19.417Z" },
 ]
 
 [[package]]
@@ -2555,7 +2556,7 @@ dev = [
     { name = "shfmt-py", specifier = "==4.2.0" },
     { name = "snapper-fmt", specifier = "==0.11.10" },
     { name = "sphinx", specifier = "==9.1.1" },
-    { name = "sphinx-combine", specifier = "==2026.8.23.1" },
+    { name = "sphinx-combine", specifier = "==2026.12.1" },
     { name = "sphinx-copybutton", specifier = "==0.5.2" },
     { name = "sphinx-jinja2", specifier = "==0.1.0" },
     { name = "sphinx-lint", specifier = "==1.0.2" },
