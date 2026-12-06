@@ -79,7 +79,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
         "existing-variable": directives.flag,
     }
 
-    def _read(self, name: str, /) -> tuple[Path, str]:
+    def _read(self, name: str, /) -> tuple[Path, str]:  # noqa: NTR001
         """Resolve a document-relative path and track every dependency."""
         _, filename = self.env.relfn2path(filename=name)
         path = Path(filename)
@@ -140,7 +140,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
             data_path=data_path, options=options
         )
 
-        def render(language: Language) -> LiteralizeResult:
+        def render(language: Language) -> LiteralizeResult:  # noqa: NTR001
             """Render one complete native expression per source row."""
             return literalize_invocations(
                 source=source,

@@ -461,7 +461,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
         return [node]
 
     @staticmethod
-    def _resolve_ref_options(
+    def _resolve_ref_options(  # noqa: NTR001
         *,
         options: _CommonOptions,
     ) -> tuple[IdentifierCase | None, str]:
@@ -572,7 +572,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
             if name in supported and name != "error"
         ]
 
-    def _render_with_strategy(
+    def _render_with_strategy(  # noqa: NTR001
         self,
         *,
         language_name: str,
