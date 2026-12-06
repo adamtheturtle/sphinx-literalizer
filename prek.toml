@@ -305,7 +305,7 @@ hooks = [
   },
   {
     id = "pyrefly-coverage",
-    priority = 540,
+    priority = 530,
     name = "pyrefly coverage",
     stages = ["pre-push"],
     entry = "uv run --group=dev pyrefly coverage check --strict --fail-under 100",
@@ -319,7 +319,7 @@ hooks = [
   },
   {
     id = "pyrefly-docs",
-    priority = 540,
+    priority = 545,
     name = "pyrefly-docs",
     stages = ["pre-push"],
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="pyrefly check --config pyproject.toml"',
