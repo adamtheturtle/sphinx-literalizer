@@ -20,7 +20,7 @@ jobs:
         platform:
           - ${{ startsWith(github.head_ref, 'release/') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
           - ${{ startsWith(github.head_ref, 'release/') && 'windows-11-arm' || 'windows-latest' }}
-        hook-stage: [pre-commit, pre-push, manual]
+        group: [lint-pre-commit, lint-pre-push, lint-manual]
 
     runs-on: ${{ matrix.platform }}
 
@@ -33,7 +33,7 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: '**/pyproject.toml'
-          cache-suffix: ${{ matrix.python-version }}-${{ matrix.platform }}-${{ matrix.hook-stage
+          cache-suffix: ${{ matrix.python-version }}-${{ matrix.platform }}-${{ matrix.group
             }}
           save-cache: ${{ github.event_name != 'pull_request' }}
 
@@ -42,7 +42,7 @@ jobs:
         with:
           prek-version: 0.4.11
           extra-args: >-
-            --all-files --hook-stage ${{ matrix.hook-stage }} --verbose
+            --all-files --group ${{ matrix.group }} --verbose
         env:
           UV_NO_CACHE: '1'
           UV_PYTHON: ${{ matrix.platform == 'windows-11-arm' && format('cpython-{0}-windows-x86_64', matrix.python-version) || matrix.python-version }}
