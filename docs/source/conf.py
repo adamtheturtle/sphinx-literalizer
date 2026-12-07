@@ -79,3 +79,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: sphinx-literalizer
 """
+
+coverage_modules = ["sphinx_literalizer"]
