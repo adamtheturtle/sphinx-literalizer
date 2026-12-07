@@ -36,11 +36,11 @@ def assert_directive_error(
     assert reported == [expected]
 
 
-def find_cpp_compiler() -> str:
+def find_cpp_compiler(*, search_path: str | None) -> str:
     """Return an available C++ compiler."""
-    compiler = shutil.which(cmd="clang++")
+    compiler = shutil.which(cmd="clang++", path=search_path)
     if compiler is None:
-        compiler = shutil.which(cmd="g++")
+        compiler = shutil.which(cmd="g++", path=search_path)
     if compiler is None:
         msg = "A C++ compiler is required for this test."
         raise RuntimeError(msg)

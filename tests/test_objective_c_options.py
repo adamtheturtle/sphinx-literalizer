@@ -1,6 +1,9 @@
 """Independent emitter settings through real Sphinx directives."""
 
 import json
+import os
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -17,17 +20,30 @@ from tests.objective_c_options_support import (
 
 def test_composed_options_without_external_commands(
     *,
-    make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Raw combined output uses precise options with no external
-    commands.
-    """
-    app = make_options_app(make_app=make_app, tmp_path=tmp_path)
-    with monkeypatch.context() as context:
-        context.setenv(name="PATH", value="")
-        app.build()
+    """Build raw combined output without access to external commands."""
+    _ = subprocess.run(  # noqa: S603 - fixed test command
+        args=[
+            sys.executable,
+            "-c",
+            (
+                "import sys; from pathlib import Path; "
+                "from tests.test_objective_c_options import "
+                "build_composed_options; "
+                "build_composed_options(tmp_path=Path(sys.argv[1]))"
+            ),
+            str(object=tmp_path),
+        ],
+        env={**os.environ, "PATH": ""},
+        check=True,
+    )
+
+
+def build_composed_options(*, tmp_path: Path) -> None:
+    """Assert the selected Objective-C options appear in the raw build."""
+    app = make_options_app(make_app=SphinxTestApp, tmp_path=tmp_path)
+    app.build()
     assert app.warning.getvalue() == ""
     program, helper = options_programs(app=app)
     assert program.count("#import <Foundation/Foundation.h>") == 1
