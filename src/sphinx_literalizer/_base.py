@@ -61,12 +61,16 @@ __all__ = ("_BaseLiteralizerDirective",)
 
 @dataclass(frozen=True)
 class _ReferenceOptions:
+    """Case and key for reference markers in the input."""
+
     case: IdentifierCase | None
     key: str
 
 
 @dataclass(frozen=True)
 class _Rendered:
+    """Rendered source and the language that produced it."""
+
     result: LiteralizeResult
     language: Language
 

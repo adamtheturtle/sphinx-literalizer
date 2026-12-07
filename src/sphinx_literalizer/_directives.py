@@ -43,6 +43,8 @@ from ._support import (
 
 @dataclass(frozen=True)
 class _ZipSource:
+    """Text and format for optional input to zip with the main data."""
+
     text: str | None
     input_format: InputFormat | None
 

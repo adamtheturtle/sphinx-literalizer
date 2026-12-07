@@ -485,12 +485,16 @@ def _boolean_option(value: str) -> bool:
 
 @dataclass(frozen=True)
 class _QualifiedImport:
+    """A PureScript module name and its import alias."""
+
     module: str
     alias: str
 
 
 @dataclass(frozen=True)
 class _QualifiedImports:
+    """Qualified imports in the order given by the directive."""
+
     entries: tuple[_QualifiedImport, ...]
 
 

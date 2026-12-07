@@ -33,6 +33,8 @@ from ._support import (
 
 @dataclass(frozen=True)
 class _Dependency:
+    """A resolved file and its contents."""
+
     path: Path
     text: str
 
