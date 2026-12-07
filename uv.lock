@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -1498,6 +1498,18 @@ wheels = [
 ]
 
 [[package]]
+name = "no-tuple-returns"
+version = "2026.12.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mypy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/80/cc/c5b247cdfe3c2a140fd15eb94cbba7b91115ec4bf9cac66354cd724ab145/no_tuple_returns-2026.12.6.tar.gz", hash = "sha256:53d0edfd56138ea9eaafbed1174da77e2071f7c833873fada240078cccd2ea10", size = 8974, upload-time = "2026-12-06T21:52:21.978Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/35/13/fe36d740b22f647ac0296860892be1e9f24a82cdf7c9d8da7377bbbab336/no_tuple_returns-2026.12.6-py3-none-any.whl", hash = "sha256:37ba0514313949d4e77757e925cb88fafa8f5f5a2865c4c5f66afb431b49e9b4", size = 10717, upload-time = "2026-12-06T21:52:20.882Z" },
+]
+
+[[package]]
 name = "nodeenv"
 version = "1.12.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2475,6 +2487,7 @@ dev = [
     { name = "mypy-strict-kwargs" },
     { name = "myst-parser" },
     { name = "no-defaults" },
+    { name = "no-tuple-returns" },
     { name = "prek" },
     { name = "pydocstringformatter" },
     { name = "pylint", extra = ["spelling"] },
@@ -2540,6 +2553,7 @@ dev = [
     { name = "mypy-strict-kwargs", specifier = "==2026.10.19" },
     { name = "myst-parser", specifier = "==5.2.0" },
     { name = "no-defaults", specifier = "==2026.9.1" },
+    { name = "no-tuple-returns", specifier = "==2026.12.6" },
     { name = "prek", specifier = "==0.6.0" },
     { name = "pydocstringformatter", specifier = "==1.0.0" },
     { name = "pylint", extras = ["spelling"], specifier = "==4.1.5" },

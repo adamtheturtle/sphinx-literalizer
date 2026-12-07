@@ -146,7 +146,7 @@ def _language_name(*, lang_cls: LanguageCls) -> str:
 
 
 @beartype
-def _language_owned_enum_members(
+def _language_owned_enum_members(  # noqa: NTR001
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
     """Return the members of an enum defined only by some language
@@ -163,7 +163,7 @@ def _language_owned_enum_members(
 
 
 @beartype
-def _field_enum_members(
+def _field_enum_members(  # noqa: NTR001
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
     """Read an optional enum option from its constructor field default."""
@@ -250,7 +250,7 @@ _COLLECTION_LAYOUT_VALUES: tuple[str, ...] = tuple(
 
 @beartype
 @cache
-def _all_formats() -> dict[str, dict[tuple[str, str], enum.Enum]]:
+def _all_formats() -> dict[str, dict[tuple[str, str], enum.Enum]]:  # noqa: NTR001
     """Build format lookup dicts for all format options."""
     return {
         option_name: {
@@ -264,7 +264,7 @@ def _all_formats() -> dict[str, dict[tuple[str, str], enum.Enum]]:
 
 @beartype
 @cache
-def _all_format_values() -> dict[str, tuple[str, ...]]:
+def _all_format_values() -> dict[str, tuple[str, ...]]:  # noqa: NTR001
     """Build sorted unique value tuples for all format options."""
     return {
         option_name: tuple(sorted({v for _, v in formats}))
@@ -479,7 +479,7 @@ def _boolean_option(value: str, /) -> bool:
 
 
 @beartype
-def _qualified_imports(value: str, /) -> tuple[tuple[str, str], ...]:
+def _qualified_imports(value: str, /) -> tuple[tuple[str, str], ...]:  # noqa: NTR001
     """Parse comma-separated PureScript module and alias pairs."""
     imports: list[tuple[str, str]] = []
     for entry in value.split(sep=","):

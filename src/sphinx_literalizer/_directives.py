@@ -188,7 +188,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
         )
         source = data_path.read_text(encoding="utf-8")
 
-        def _do(language_spec: Language, /) -> LiteralizeResult:
+        def _do(language_spec: Language, /) -> LiteralizeResult:  # noqa: NTR001
             """Render *source* with the built language."""
             return literalize(
                 source=source,
@@ -427,7 +427,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
 
         return _call_transform
 
-    def _resolve_zip_source(
+    def _resolve_zip_source(  # noqa: NTR001
         self,
         *,
         options: _LiteralizerCallOptions,
@@ -581,7 +581,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         )
         source = data_path.read_text(encoding="utf-8")
 
-        def _do(language_spec: Language, /) -> LiteralizeResult:
+        def _do(language_spec: Language, /) -> LiteralizeResult:  # noqa: NTR001
             """Render the calls for *source* with the built language."""
             scope = _CURRENT_REFERENCES.get()
             format_constructor = language_spec.format_constructor_target
