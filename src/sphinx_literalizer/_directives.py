@@ -43,8 +43,8 @@ from ._support import (
 
 @dataclass(frozen=True)
 class _ZipSource:
-    text: str | None = None
-    input_format: InputFormat | None = None
+    text: str | None
+    input_format: InputFormat | None
 
 
 @beartype
@@ -443,7 +443,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         """Read the optional ``:zip-file:`` and resolve its format."""
         zip_file_value = options.zip_file
         if zip_file_value is None:
-            return _ZipSource()
+            return _ZipSource(text=None, input_format=None)
         env = self.env
         zip_path = (Path(env.srcdir) / zip_file_value).resolve()
         env.note_dependency(filename=str(object=zip_path))
