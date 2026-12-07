@@ -42,6 +42,7 @@ __all__ = (
     "_LiteralizerCallOptions",
     "_LiteralizerOptions",
     "_OptionValidator",
+    "_QualifiedImports",
     "_all_formats",
     "_common_option_args",
     "_enum_member",
@@ -146,7 +147,7 @@ def _language_name(*, lang_cls: LanguageCls) -> str:
 
 
 @beartype
-def _language_owned_enum_members(  # noqa: NTR001
+def _language_owned_enum_members(
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
     """Return the members of an enum defined only by some language
@@ -163,7 +164,7 @@ def _language_owned_enum_members(  # noqa: NTR001
 
 
 @beartype
-def _field_enum_members(  # noqa: NTR001
+def _field_enum_members(
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
     """Read an optional enum option from its constructor field default."""
@@ -250,13 +251,14 @@ _COLLECTION_LAYOUT_VALUES: tuple[str, ...] = tuple(
 
 @beartype
 @cache
-def _all_formats() -> dict[str, dict[tuple[str, str], enum.Enum]]:  # noqa: NTR001
+def _all_formats() -> dict[str, dict[str, dict[str, enum.Enum]]]:
     """Build format lookup dicts for all format options."""
     return {
         option_name: {
-            (lang_name, member.name.lower()): member
+            lang_name: {
+                member.name.lower(): member for member in getter(lang_cls)
+            }
             for lang_name, lang_cls in _language_types().items()
-            for member in getter(lang_cls)
         }
         for option_name, getter in _FORMAT_OPTION_GETTERS.items()
     }
@@ -264,10 +266,18 @@ def _all_formats() -> dict[str, dict[tuple[str, str], enum.Enum]]:  # noqa: NTR0
 
 @beartype
 @cache
-def _all_format_values() -> dict[str, tuple[str, ...]]:  # noqa: NTR001
+def _all_format_values() -> dict[str, tuple[str, ...]]:
     """Build sorted unique value tuples for all format options."""
     return {
-        option_name: tuple(sorted({v for _, v in formats}))
+        option_name: tuple(
+            sorted(
+                {
+                    value
+                    for language_formats in formats.values()
+                    for value in language_formats
+                }
+            )
+        )
         for option_name, formats in _all_formats().items()
     }
 
@@ -278,11 +288,11 @@ def _lookup_format(
     language_name: str,
     directive_name: str,
     format_value: str,
-    formats: dict[tuple[str, str], enum.Enum],
+    formats: dict[str, dict[str, enum.Enum]],
 ) -> enum.Enum:
     """Look up a format enum member by language and value."""
     try:
-        return formats[(language_name, format_value)]
+        return formats[language_name][format_value]
     except KeyError:
         msg = (
             f"Language '{language_name}' does not support "
@@ -478,10 +488,25 @@ def _boolean_option(value: str, /) -> bool:
     )
 
 
+@dataclass(frozen=True)
+class _QualifiedImport:
+    """A PureScript module name and its import alias."""
+
+    module: str
+    alias: str
+
+
+@dataclass(frozen=True)
+class _QualifiedImports:
+    """Qualified imports in the order given by the directive."""
+
+    entries: tuple[_QualifiedImport, ...]
+
+
 @beartype
-def _qualified_imports(value: str, /) -> tuple[tuple[str, str], ...]:  # noqa: NTR001
+def _qualified_imports(value: str, /) -> _QualifiedImports:
     """Parse comma-separated PureScript module and alias pairs."""
-    imports: list[tuple[str, str]] = []
+    imports: list[_QualifiedImport] = []
     for entry in value.split(sep=","):
         module, separator, alias = entry.partition("=")
         module = module.strip()
@@ -489,8 +514,8 @@ def _qualified_imports(value: str, /) -> tuple[tuple[str, str], ...]:  # noqa: N
         if separator == "" or module == "" or alias == "":
             msg = "Use Module=Alias for each qualified import."
             raise ValueError(msg)
-        imports.append((module, alias))
-    return tuple(imports)
+        imports.append(_QualifiedImport(module=module, alias=alias))
+    return _QualifiedImports(entries=tuple(imports))
 
 
 _EMITTER_OPTIONS: dict[str, _OptionValidator] = {

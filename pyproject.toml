@@ -53,13 +53,14 @@ dev = [
     "doc8-inline-markup==2026.11.18.3",
     "doccmd==2026.9.16.1",
     "furo==2025.12.19",
+    "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
     "mypy-pytest-parametrize==2026.10.5.1",
     "mypy-strict-kwargs==2026.10.19",
     "myst-parser==5.2.0",
     "no-defaults==2026.9.1",
-    "no-tuple-returns==2026.12.6",
+    "no-tuple-returns==2026.12.7",
     "prek==0.6.0",
     "pydocstringformatter==1.0.0",
     "pylint[spelling]==4.1.5",
@@ -513,3 +514,20 @@ ignore_names = [ "_contextvars.ContextVar", "contextvars.ContextVar" ]
 require_explicit_parameter_kinds = true
 definition_paths = [ "src" ]
 ignore_names = [ "_contextvars.ContextVar", "contextvars.ContextVar" ]
+
+[tool.importlinter]
+root_package = "sphinx_literalizer"
+
+[[tool.importlinter.contracts]]
+id = "directive-layers"
+name = "Independent directive implementations share base, grouping, and support code"
+type = "layers"
+layers = [
+    "_callable_descriptions | _directives | _native",
+    "_base",
+    "_group",
+    "_support",
+]
+containers = [
+    "sphinx_literalizer",
+]

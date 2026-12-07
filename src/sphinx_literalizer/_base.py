@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import ClassVar, override
@@ -50,11 +51,28 @@ from ._support import (
     _lookup_format,
     _optional_modifiers,
     _parse_record_shape_names,
+    _QualifiedImports,
     config_mapping,
     typed_option,
 )
 
 __all__ = ("_BaseLiteralizerDirective",)
+
+
+@dataclass(frozen=True)
+class _ReferenceOptions:
+    """Case and key for reference markers in the input."""
+
+    case: IdentifierCase | None
+    key: str
+
+
+@dataclass(frozen=True)
+class _Rendered:
+    """Rendered source and the language that produced it."""
+
+    result: LiteralizeResult
+    language: Language
 
 
 @beartype
@@ -197,7 +215,8 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
                 )
             )
         language_cls = _language_types()[language_name]
-        for option_name, value in options.emitter_options.items():
+        for option_name, configured in options.emitter_options.items():
+            value = configured
             param_name = option_name.replace("-", "_")
             if param_name not in language_cls.__dataclass_fields__:
                 raise _DirectiveError(
@@ -205,6 +224,10 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
                         f"Language '{language_name}' does not support "
                         f"'{option_name}'."
                     )
+                )
+            if isinstance(configured, _QualifiedImports):
+                value = tuple(
+                    (entry.module, entry.alias) for entry in configured.entries
                 )
             constructor = partial(constructor, **{param_name: value})
         return constructor
@@ -461,10 +484,10 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
         return [node]
 
     @staticmethod
-    def _resolve_ref_options(  # noqa: NTR001
+    def _resolve_ref_options(
         *,
         options: _CommonOptions,
-    ) -> tuple[IdentifierCase | None, str]:
+    ) -> _ReferenceOptions:
         """Resolve reference marker options."""
         ref_case_value = options.ref_case
         ref_case: IdentifierCase | None = (
@@ -472,7 +495,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
             if ref_case_value is None
             else _enum_member(cls=IdentifierCase, value=ref_case_value)
         )
-        return ref_case, options.ref_key
+        return _ReferenceOptions(case=ref_case, key=options.ref_key)
 
     @staticmethod
     def _resolve_variable_form(
@@ -572,7 +595,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
             if name in supported and name != "error"
         ]
 
-    def _render_with_strategy(  # noqa: NTR001
+    def _render_with_strategy(
         self,
         *,
         language_name: str,
@@ -580,7 +603,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
         render: Callable[[Language], LiteralizeResult],
         prepare_language: Callable[[Language], Language],
         options: _CommonOptions,
-    ) -> tuple[LiteralizeResult, Language] | None:
+    ) -> _Rendered | None:
         """Build the language and render, honoring ``auto`` and
         ``:skip-if-unrepresentable:``.
 
@@ -589,8 +612,8 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
         keep their native output -- then each strategy from
         :meth:`_auto_precedence` in turn until one represents the data.
 
-        Returns ``(result, language)`` where *result* is what *render*
-        produced, or ``None`` when the input cannot be represented in the
+        Returns the rendering and its language, or ``None`` when the input
+        cannot be represented in the
         target language and ``:skip-if-unrepresentable:`` is set (the
         caller then emits no node).
         """
@@ -632,7 +655,9 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
             for strategy_value in attempts:
                 try:
                     language_spec = _build(strategy_value=strategy_value)
-                    return render(language_spec), language_spec
+                    return _Rendered(
+                        result=render(language_spec), language=language_spec
+                    )
                 except (
                     UnrepresentableInputError,
                     UnrepresentableEmptyDictError,
@@ -654,4 +679,6 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
             # Re-run the last attempt so its error propagates to the
             # surrounding converter as a clean ``_DirectiveError``.
             language_spec = _build(strategy_value=attempts[-1])
-            return render(language_spec), language_spec
+            return _Rendered(
+                result=render(language_spec), language=language_spec
+            )
