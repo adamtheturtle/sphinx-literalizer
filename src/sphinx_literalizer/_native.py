@@ -31,7 +31,7 @@ from ._support import (
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _Dependency:
     """A resolved file and its contents."""
 
