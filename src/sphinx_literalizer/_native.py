@@ -1,6 +1,7 @@
 """Declarative native invocation rendering through Literalizer."""
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import ClassVar, override
 
@@ -28,6 +29,12 @@ from ._support import (
     _OptionValidator,
     optional_option,
 )
+
+
+@dataclass(frozen=True)
+class _Dependency:
+    path: Path
+    text: str
 
 
 def _native_binding(
@@ -79,13 +86,15 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
         "existing-variable": directives.flag,
     }
 
-    def _read(self, name: str, /) -> tuple[Path, str]:  # noqa: NTR001
+    def _read(self, name: str, /) -> _Dependency:
         """Resolve a document-relative path and track every dependency."""
         _, filename = self.env.relfn2path(filename=name)
         path = Path(filename)
         self.env.note_dependency(filename=str(object=path))
         try:
-            return path, path.read_text(encoding="utf-8")
+            return _Dependency(
+                path=path, text=path.read_text(encoding="utf-8")
+            )
         except OSError as exc:
             message = (
                 f"Cannot read native invocation dependency {name!r}: {exc}"
@@ -104,13 +113,15 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
         )
         if recipe_name is None:
             raise _DirectiveError(message="':invocation-file:' is required")
-        data_path, source = self._read(self.arguments[0])
-        recipe_path, recipe_source = self._read(recipe_name)
+        data = self._read(self.arguments[0])
+        recipe_file = self._read(recipe_name)
         try:
-            recipe: object = json.loads(s=recipe_source)
+            recipe: object = json.loads(s=recipe_file.text)
         except json.JSONDecodeError as exc:
             raise _DirectiveError(
-                message=f"{recipe_path}:{exc.lineno}:{exc.colno}: {exc.msg}"
+                message=(
+                    f"{recipe_file.path}:{exc.lineno}:{exc.colno}: {exc.msg}"
+                )
             ) from exc
         if not _is_string_object_dict(recipe):
             raise _DirectiveError(
@@ -124,9 +135,10 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
             raw_options.get("zip-file"), expected_type=str
         )
         if zip_name is not None:
-            zip_path, zip_source = self._read(zip_name)
+            zip_file = self._read(zip_name)
+            zip_source = zip_file.text
             zip_format = self._resolve_format(
-                data_path=zip_path,
+                data_path=zip_file.path,
                 explicit=optional_option(
                     raw_options.get("zip-input-format"), expected_type=str
                 ),
@@ -137,13 +149,13 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
                 message="':zip-input-format:' requires ':zip-file:'"
             )
         input_format = self._resolve_input_format(
-            data_path=data_path, options=options
+            data_path=data.path, options=options
         )
 
-        def render(language: Language) -> LiteralizeResult:  # noqa: NTR001
+        def render(language: Language) -> LiteralizeResult:
             """Render one complete native expression per source row."""
             return literalize_invocations(
-                source=source,
+                source=data.text,
                 input_format=input_format,
                 language=language,
                 invocation=recipe,
@@ -164,7 +176,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
         )
         if rendered is None:
             return []
-        result, _ = rendered
+        result = rendered.result
         include_preamble = options.include_preamble or options.preamble_only
         code = "" if options.preamble_only else result.code
         preamble = result.preamble if include_preamble else ()
@@ -173,7 +185,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
         )
         return self._make_node(
             text=text,
-            data_path=data_path,
+            data_path=data.path,
             language_cls=language_cls,
             fragment=_GeneratedFragment(
                 preamble=preamble,
