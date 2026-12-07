@@ -81,43 +81,47 @@ def test_comment_format_block(
     argvalues=[
         (
             "compact",
-            """\
-(
-    # first case
-    ({"a": 1, "b": 2}, "x"),
-    # second case
-    ({"a": 3}, "y"),
-    # third case
-    ({"a": 4}, "z"),
-)""",
+            dedent(
+                text="""\
+                (
+                    # first case
+                    ({"a": 1, "b": 2}, "x"),
+                    # second case
+                    ({"a": 3}, "y"),
+                    # third case
+                    ({"a": 4}, "z"),
+                )"""
+            ),
         ),
         (
             "multiline",
-            """\
-(
-    # first case
-    (
-        {
-            "a": 1,
-            "b": 2,
-        },
-        "x",
-    ),
-    # second case
-    (
-        {
-            "a": 3,
-        },
-        "y",
-    ),
-    # third case
-    (
-        {
-            "a": 4,
-        },
-        "z",
-    ),
-)""",
+            dedent(
+                text="""\
+                (
+                    # first case
+                    (
+                        {
+                            "a": 1,
+                            "b": 2,
+                        },
+                        "x",
+                    ),
+                    # second case
+                    (
+                        {
+                            "a": 3,
+                        },
+                        "y",
+                    ),
+                    # third case
+                    (
+                        {
+                            "a": 4,
+                        },
+                        "z",
+                    ),
+                )"""
+            ),
         ),
     ],
 )
@@ -189,30 +193,34 @@ def test_element_comments_label_their_own_element(
     argvalues=[
         (
             "compact",
-            """\
-# first case
-check(values={"a": 1, "b": 2}, name="x")
-# second case
-check(values={"a": 3}, name="y")
-# third case
-check(values={"a": 4}, name="z")""",
+            dedent(
+                text="""\
+                # first case
+                check(values={"a": 1, "b": 2}, name="x")
+                # second case
+                check(values={"a": 3}, name="y")
+                # third case
+                check(values={"a": 4}, name="z")"""
+            ),
         ),
         (
             "multiline",
-            """\
-# first case
-check(values={
-    "a": 1,
-    "b": 2,
-}, name="x")
-# second case
-check(values={
-    "a": 3,
-}, name="y")
-# third case
-check(values={
-    "a": 4,
-}, name="z")""",
+            dedent(
+                text="""\
+                # first case
+                check(values={
+                    "a": 1,
+                    "b": 2,
+                }, name="x")
+                # second case
+                check(values={
+                    "a": 3,
+                }, name="y")
+                # third case
+                check(values={
+                    "a": 4,
+                }, name="z")"""
+            ),
         ),
     ],
 )
