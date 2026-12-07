@@ -1499,14 +1499,14 @@ wheels = [
 
 [[package]]
 name = "no-tuple-returns"
-version = "2026.12.6"
+version = "2026.12.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mypy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/80/cc/c5b247cdfe3c2a140fd15eb94cbba7b91115ec4bf9cac66354cd724ab145/no_tuple_returns-2026.12.6.tar.gz", hash = "sha256:53d0edfd56138ea9eaafbed1174da77e2071f7c833873fada240078cccd2ea10", size = 8974, upload-time = "2026-12-06T21:52:21.978Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/9b/3f3bf03df3819bccd8b86d6f6da21f1edb6e75e18d74c59adaad03b3051c/no_tuple_returns-2026.12.7.tar.gz", hash = "sha256:b4214e84170d9a91ef24028ae7ebd3ffad0de0d24dde35bcc7aa9c7c3d26ccf6", size = 9587, upload-time = "2026-12-07T02:16:18.84Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/35/13/fe36d740b22f647ac0296860892be1e9f24a82cdf7c9d8da7377bbbab336/no_tuple_returns-2026.12.6-py3-none-any.whl", hash = "sha256:37ba0514313949d4e77757e925cb88fafa8f5f5a2865c4c5f66afb431b49e9b4", size = 10717, upload-time = "2026-12-06T21:52:20.882Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/13/97205c05ee2185a8e8788e5c26a3272f41ee5191998f895ea8d3c048ed03/no_tuple_returns-2026.12.7-py3-none-any.whl", hash = "sha256:0dcc01affbf1d6237cae0274ee87bce7fc032f926157d8298b28a15dd3928ff5", size = 11324, upload-time = "2026-12-07T02:16:17.683Z" },
 ]
 
 [[package]]
@@ -2553,7 +2553,7 @@ dev = [
     { name = "mypy-strict-kwargs", specifier = "==2026.10.19" },
     { name = "myst-parser", specifier = "==5.2.0" },
     { name = "no-defaults", specifier = "==2026.9.1" },
-    { name = "no-tuple-returns", specifier = "==2026.12.6" },
+    { name = "no-tuple-returns", specifier = "==2026.12.7" },
     { name = "prek", specifier = "==0.6.0" },
     { name = "pydocstringformatter", specifier = "==1.0.0" },
     { name = "pylint", extras = ["spelling"], specifier = "==4.1.5" },
