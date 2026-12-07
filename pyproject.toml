@@ -460,9 +460,9 @@ log_cli = true
 xfail_strict = true
 
 [tool.coverage]
-run.patch = [ "subprocess" ]
 run.source = [ "src/", "tests" ]
 run.branch = true
+run.patch = [ "subprocess" ]
 report.fail_under = 100
 report.exclude_also = [
     "if TYPE_CHECKING:",
