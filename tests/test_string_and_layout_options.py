@@ -197,10 +197,10 @@ def test_cpp_multiline_raw_string_delimiters(
     ],
 )
 def test_multiline_raw_string_delimiter_base_error(
+    *,
     language: str,
     delimiter_base: str,
     expected_message: str,
-    *,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
 ) -> None:

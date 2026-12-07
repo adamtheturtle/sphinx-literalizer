@@ -484,7 +484,7 @@ def test_cpp14_named_carrier_preamble_only(
     app.cleanup()
 
 
-def test_cpp_compiler_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cpp_compiler_is_required(*, monkeypatch: pytest.MonkeyPatch) -> None:
     """A missing C++ compiler fails instead of skipping the composition
     test.
     """
