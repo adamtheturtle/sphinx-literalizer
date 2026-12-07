@@ -87,7 +87,7 @@ dev = [
     # ``sphinxcontrib-towncrier`` renders unreleased news fragments
     # as Markdown in docs/source/unreleased.md during Sphinx builds.
     "sphinxcontrib-towncrier==0.5.0a0",
-    "strict-kwargs==2026.11.14",
+    "strict-kwargs==2026.12.6",
     "towncrier==26.9.0",
     "ty==1.0.0",
     "types-docutils==0.23.0.20261122",
@@ -187,6 +187,7 @@ lint.unfixable = [
 ]
 lint.external = [
     "KW001",
+    "KW003",
     "NOD",
 ]
 lint.flake8-tidy-imports.banned-api."operator.attrgetter".msg = "operator.attrgetter is banned: use a lambda instead."
@@ -508,4 +509,36 @@ per_file_enforcement."tests/**" = "all"
 ignore_names = [ "_contextvars.ContextVar", "contextvars.ContextVar" ]
 
 [tool.strict_kwargs]
+# Existing callable contracts retained during the KW003 rollout.
+ignore_definitions = [
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._apply_default_type_options",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._apply_emitter_options",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._apply_format_options",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._apply_multiline_raw_string_delimiter_base",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._build_language",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._make_node",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._resolve_format",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._resolve_input_format",
+    "src.sphinx_literalizer._base._BaseLiteralizerDirective._resolve_variable_form",
+    "src.sphinx_literalizer._callable_descriptions._describe",
+    "src.sphinx_literalizer._callable_descriptions.register_callable_filter",
+    "src.sphinx_literalizer._directives.LiteralizerCallDirective._build_call_transform._call_transform",
+    "src.sphinx_literalizer._directives.LiteralizerCallDirective._run._do",
+    "src.sphinx_literalizer._directives.LiteralizerDirective._run._do",
+    "src.sphinx_literalizer._native.LiteralizerInvocationDirective._run.render",
+    "src.sphinx_literalizer._support._boolean_option",
+    "src.sphinx_literalizer._support._common_option_args",
+    "src.sphinx_literalizer._support._enum_member",
+    "src.sphinx_literalizer._support._heterogeneous_strategy_validator",
+    "src.sphinx_literalizer._support._language_name",
+    "src.sphinx_literalizer._support._lookup_format",
+    "src.sphinx_literalizer._support._make_format_validator",
+    "src.sphinx_literalizer._support._make_format_validator.validator",
+    "src.sphinx_literalizer._support._parse_modifiers",
+    "src.sphinx_literalizer._support._parse_record_null_substitutions",
+    "src.sphinx_literalizer._support._parse_record_shape_names",
+    "src.sphinx_literalizer._support._qualified_imports",
+    "src.sphinx_literalizer._support._substitute_placeholder",
+    "src.sphinx_literalizer.setup",
+]
 ignore_names = [ "_contextvars.ContextVar", "contextvars.ContextVar" ]

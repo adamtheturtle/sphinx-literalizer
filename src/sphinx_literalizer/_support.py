@@ -188,29 +188,29 @@ _FORMAT_OPTION_GETTERS: dict[
     str,
     Callable[[LanguageCls], Iterable[enum.Enum]],
 ] = {
-    "date-format": lambda cls: cls.DateFormats,
-    "datetime-format": lambda cls: cls.DatetimeFormats,
-    "sequence-format": lambda cls: cls.SequenceFormats,
-    "set-format": lambda cls: cls.SetFormats,
-    "bytes-format": lambda cls: cls.BytesFormats,
-    "comment-format": lambda cls: cls.CommentFormats,
-    "variable-type-hints": lambda cls: cls.VariableTypeHints,
-    "declaration-style": lambda cls: cls.DeclarationStyles,
-    "dict-entry-style": lambda cls: cls.DictEntryStyles,
-    "dict-format": lambda cls: cls.DictFormats,
-    "float-format": lambda cls: cls.FloatFormats,
-    "integer-format": lambda cls: cls.IntegerFormats,
-    "numeric-literal-suffix": lambda cls: cls.NumericLiteralSuffixes,
-    "numeric-separator": lambda cls: cls.NumericSeparators,
-    "numeric-style": lambda cls: cls.NumericStyles,
-    "string-format": lambda cls: cls.StringFormats,
-    "trailing-comma": lambda cls: cls.TrailingCommas,
-    "language-version": lambda cls: cls.VersionFormats,
-    "empty-dict-key": lambda cls: cls.EmptyDictKey,
-    "heterogeneous-strategy": lambda cls: cls.HeterogeneousStrategies,
-    "call-style": lambda cls: cls.CallStyles,
-    "json-type": lambda cls: cls.JsonTypes,
-    "json-rendering": lambda cls: _language_owned_enum_members(
+    "date-format": lambda cls, /: cls.DateFormats,
+    "datetime-format": lambda cls, /: cls.DatetimeFormats,
+    "sequence-format": lambda cls, /: cls.SequenceFormats,
+    "set-format": lambda cls, /: cls.SetFormats,
+    "bytes-format": lambda cls, /: cls.BytesFormats,
+    "comment-format": lambda cls, /: cls.CommentFormats,
+    "variable-type-hints": lambda cls, /: cls.VariableTypeHints,
+    "declaration-style": lambda cls, /: cls.DeclarationStyles,
+    "dict-entry-style": lambda cls, /: cls.DictEntryStyles,
+    "dict-format": lambda cls, /: cls.DictFormats,
+    "float-format": lambda cls, /: cls.FloatFormats,
+    "integer-format": lambda cls, /: cls.IntegerFormats,
+    "numeric-literal-suffix": lambda cls, /: cls.NumericLiteralSuffixes,
+    "numeric-separator": lambda cls, /: cls.NumericSeparators,
+    "numeric-style": lambda cls, /: cls.NumericStyles,
+    "string-format": lambda cls, /: cls.StringFormats,
+    "trailing-comma": lambda cls, /: cls.TrailingCommas,
+    "language-version": lambda cls, /: cls.VersionFormats,
+    "empty-dict-key": lambda cls, /: cls.EmptyDictKey,
+    "heterogeneous-strategy": lambda cls, /: cls.HeterogeneousStrategies,
+    "call-style": lambda cls, /: cls.CallStyles,
+    "json-type": lambda cls, /: cls.JsonTypes,
+    "json-rendering": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="JsonRenderings",
     ),
@@ -218,23 +218,23 @@ _FORMAT_OPTION_GETTERS: dict[
     # the option rather than nested in each of their class bodies, so
     # the attribute to look for is the lowercase alias rather than the
     # name of the enum itself.
-    "record-map-value-typing": lambda cls: _language_owned_enum_members(
+    "record-map-value-typing": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="record_map_value_typings",
     ),
-    "bool-format": lambda cls: cls.BoolFormats,
-    "annotation-evaluation": lambda cls: _language_owned_enum_members(
+    "bool-format": lambda cls, /: cls.BoolFormats,
+    "annotation-evaluation": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="AnnotationEvaluations",
     ),
-    "union-format": lambda cls: _language_owned_enum_members(
+    "union-format": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="UnionFormats",
     ),
-    "native-argument-layout": lambda cls: _field_enum_members(
+    "native-argument-layout": lambda cls, /: _field_enum_members(
         lang_cls=cls, name="native_argument_layout"
     ),
-    "native-collection-layout": lambda cls: _field_enum_members(
+    "native-collection-layout": lambda cls, /: _field_enum_members(
         lang_cls=cls, name="native_collection_layout"
     ),
 }
@@ -503,17 +503,17 @@ _EMITTER_OPTIONS: dict[str, _OptionValidator] = {
 _COMMON_OPTIONS: dict[str, _OptionValidator] = {
     **_EMITTER_OPTIONS,
     "initial-column": directives.nonnegative_int,
-    "language": lambda x: directives.choice(
+    "language": lambda x: directives.choice(  # noqa: KW003
         argument=x,
         values=tuple(_language_types()),
     ),
-    "input-format": lambda x: directives.choice(
+    "input-format": lambda x: directives.choice(  # noqa: KW003
         argument=x,
         values=("json", "json5", "yaml", "toml"),
     ),
     "pre-indent-level": directives.nonnegative_int,
     "indent": directives.nonnegative_int,
-    "indent-char": lambda x: directives.choice(
+    "indent-char": lambda x: directives.choice(  # noqa: KW003
         argument=x,
         values=("spaces", "tabs"),
     ),
@@ -538,12 +538,12 @@ _COMMON_OPTIONS: dict[str, _OptionValidator] = {
     "heterogeneous-value-name": directives.unchanged_required,
     "skip-if-unrepresentable": directives.flag,
     "wrap-in-file": directives.flag,
-    "ref-case": lambda x: directives.choice(
+    "ref-case": lambda x: directives.choice(  # noqa: KW003
         argument=x,
         values=_IDENTIFIER_CASE_VALUES,
     ),
     "ref-key": directives.unchanged_required,
-    "collection-layout": lambda x: directives.choice(
+    "collection-layout": lambda x: directives.choice(  # noqa: KW003
         argument=x,
         values=_COLLECTION_LAYOUT_VALUES,
     ),

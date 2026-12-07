@@ -208,7 +208,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
             language_name=language_name,
             language_cls=language_cls,
             render=_do,
-            prepare_language=lambda spec: spec,
+            prepare_language=lambda spec: spec,  # noqa: KW003
             options=options,
         )
         if rendered is None:
@@ -377,7 +377,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         "per-element": directives.flag,
         "call-transform": directives.unchanged_required,
         "zip-file": directives.unchanged_required,
-        "zip-input-format": lambda x: directives.choice(
+        "zip-input-format": lambda x: directives.choice(  # noqa: KW003
             argument=x,
             values=("json", "json5", "yaml", "toml"),
         ),
@@ -620,7 +620,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
                     scope.prepare_language
                     if scope is not None
                     and options.heterogeneous_strategy in {None, "auto"}
-                    else lambda spec: spec
+                    else lambda spec: spec  # noqa: KW003
                 ),
                 options=options,
             )

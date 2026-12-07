@@ -159,7 +159,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
             language_name=options.language,
             language_cls=language_cls,
             render=render,
-            prepare_language=lambda spec: spec,
+            prepare_language=lambda spec: spec,  # noqa: KW003
             options=options,
         )
         if rendered is None:

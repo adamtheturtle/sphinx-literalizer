@@ -617,7 +617,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
         else:
             attempts = [strategy]
 
-        def _build(strategy_value: str | None) -> Language:
+        def _build(*, strategy_value: str | None) -> Language:
             """Build the language for one attempt's strategy."""
             return prepare_language(
                 self._build_language(
