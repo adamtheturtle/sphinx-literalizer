@@ -137,7 +137,7 @@ def _is_string_list(value: object, /) -> TypeGuard[list[str]]:
 
 
 @beartype
-def _language_name(lang_cls: LanguageCls) -> str:
+def _language_name(*, lang_cls: LanguageCls) -> str:
     """Return the directive language key for a language class."""
     pygments_name = lang_cls.pygments_name
     if pygments_name is None or pygments_name == "text":
@@ -274,6 +274,7 @@ def _all_format_values() -> dict[str, tuple[str, ...]]:
 
 @beartype
 def _lookup_format(
+    *,
     language_name: str,
     directive_name: str,
     format_value: str,
@@ -291,7 +292,7 @@ def _lookup_format(
 
 
 @beartype
-def _enum_member[E: enum.Enum](cls: type[E], value: str) -> E:
+def _enum_member[E: enum.Enum](*, cls: type[E], value: str) -> E:
     """Look up an enum member by its case-insensitive name.
 
     Raises a clean ``_DirectiveError`` (rather than the ``KeyError`` from
@@ -313,6 +314,7 @@ def _enum_member[E: enum.Enum](cls: type[E], value: str) -> E:
 @beartype
 def _substitute_placeholder(
     match: re.Match[str],
+    /,
     *,
     replacements: Mapping[str, str],
 ) -> str:
@@ -324,6 +326,7 @@ def _substitute_placeholder(
 
 @beartype
 def _parse_modifiers(
+    *,
     language_cls: LanguageCls,
     value: str,
 ) -> frozenset[enum.Enum]:
@@ -348,7 +351,7 @@ def _optional_modifiers(
 
 
 @beartype
-def _parse_record_shape_names(value: str) -> dict[frozenset[str], str]:
+def _parse_record_shape_names(*, value: str) -> dict[frozenset[str], str]:
     """Parse the ``:record-shape-names:`` inline mapping.
 
     The value is a semicolon-separated list of ``key1,key2=Name``
@@ -394,6 +397,7 @@ def _parse_record_shape_names(value: str) -> dict[frozenset[str], str]:
 
 @beartype
 def _parse_record_null_substitutions(
+    *,
     value: str,
 ) -> dict[str, _JSONValue]:
     """Parse the ``:record-null-substitutions:`` JSON object.
@@ -418,11 +422,12 @@ def _parse_record_null_substitutions(
 
 @beartype
 def _make_format_validator(
+    *,
     option_name: str,
 ) -> Callable[[str], str]:
     """Create a directive choice validator for a format option."""
 
-    def validator(x: str) -> str:
+    def validator(x: str, /) -> str:
         """Validate that *x* is a known value for this format option."""
         return directives.choice(
             argument=x,
@@ -454,7 +459,7 @@ _DEFAULT_HETEROGENEOUS_STRATEGY_PRECEDENCE: tuple[str, ...] = (
 
 
 @beartype
-def _heterogeneous_strategy_validator(x: str) -> str:
+def _heterogeneous_strategy_validator(x: str, /) -> str:
     """Validate ``:heterogeneous-strategy:``, also accepting ``auto``."""
     return directives.choice(
         argument=x,
@@ -466,7 +471,7 @@ def _heterogeneous_strategy_validator(x: str) -> str:
 
 
 @beartype
-def _boolean_option(value: str) -> bool:
+def _boolean_option(value: str, /) -> bool:
     """Accept explicit booleans so a directive can override a default."""
     return (
         directives.choice(argument=value, values=("true", "false")) == "true"
@@ -474,7 +479,7 @@ def _boolean_option(value: str) -> bool:
 
 
 @beartype
-def _qualified_imports(value: str) -> tuple[tuple[str, str], ...]:
+def _qualified_imports(value: str, /) -> tuple[tuple[str, str], ...]:
     """Parse comma-separated PureScript module and alias pairs."""
     imports: list[tuple[str, str]] = []
     for entry in value.split(sep=","):
@@ -503,17 +508,17 @@ _EMITTER_OPTIONS: dict[str, _OptionValidator] = {
 _COMMON_OPTIONS: dict[str, _OptionValidator] = {
     **_EMITTER_OPTIONS,
     "initial-column": directives.nonnegative_int,
-    "language": lambda x: directives.choice(  # noqa: KW003
+    "language": lambda x, /: directives.choice(
         argument=x,
         values=tuple(_language_types()),
     ),
-    "input-format": lambda x: directives.choice(  # noqa: KW003
+    "input-format": lambda x, /: directives.choice(
         argument=x,
         values=("json", "json5", "yaml", "toml"),
     ),
     "pre-indent-level": directives.nonnegative_int,
     "indent": directives.nonnegative_int,
-    "indent-char": lambda x: directives.choice(  # noqa: KW003
+    "indent-char": lambda x, /: directives.choice(
         argument=x,
         values=("spaces", "tabs"),
     ),
@@ -538,12 +543,12 @@ _COMMON_OPTIONS: dict[str, _OptionValidator] = {
     "heterogeneous-value-name": directives.unchanged_required,
     "skip-if-unrepresentable": directives.flag,
     "wrap-in-file": directives.flag,
-    "ref-case": lambda x: directives.choice(  # noqa: KW003
+    "ref-case": lambda x, /: directives.choice(
         argument=x,
         values=_IDENTIFIER_CASE_VALUES,
     ),
     "ref-key": directives.unchanged_required,
-    "collection-layout": lambda x: directives.choice(  # noqa: KW003
+    "collection-layout": lambda x, /: directives.choice(
         argument=x,
         values=_COLLECTION_LAYOUT_VALUES,
     ),
@@ -788,7 +793,7 @@ def optional_option[T](
 
 
 @beartype
-def _common_option_args(options: Mapping[str, object]) -> _CommonOptionArgs:
+def _common_option_args(*, options: Mapping[str, object]) -> _CommonOptionArgs:
     """Extract the shared options from a directive's raw option
     mapping.
     """

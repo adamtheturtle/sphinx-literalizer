@@ -147,9 +147,9 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     @staticmethod
     def _apply_format_options(
+        *,
         language_name: str,
         constructor: partial[Language],
-        *,
         options: _CommonOptions,
         heterogeneous_strategy_value: str | None,
     ) -> partial[Language]:
@@ -183,9 +183,9 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     def _apply_emitter_options(
         self,
+        *,
         language_name: str,
         constructor: partial[Language],
-        *,
         options: _CommonOptions,
     ) -> partial[Language]:
         """Pass scalar options only to a backend that declares them."""
@@ -211,9 +211,9 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     @staticmethod
     def _apply_default_type_options(
+        *,
         language_name: str,
         constructor: partial[Language],
-        *,
         options: _CommonOptions,
     ) -> partial[Language]:
         """Apply default element/key/value type options."""
@@ -235,8 +235,8 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     @staticmethod
     def _apply_multiline_raw_string_delimiter_base(
-        constructor: partial[Language],
         *,
+        constructor: partial[Language],
         options: _CommonOptions,
     ) -> partial[Language]:
         """Apply the multiline raw-string delimiter base option.
@@ -255,9 +255,9 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     def _build_language(
         self,
+        *,
         language_name: str,
         language_cls: LanguageCls,
-        *,
         options: _CommonOptions,
         heterogeneous_strategy_value: str | None,
     ) -> Language:
@@ -384,8 +384,8 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     @staticmethod
     def _resolve_format(
-        data_path: Path,
         *,
+        data_path: Path,
         explicit: str | None,
         option_name: str,
     ) -> InputFormat:
@@ -413,8 +413,8 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     def _resolve_input_format(
         self,
-        data_path: Path,
         *,
+        data_path: Path,
         options: _CommonOptions,
     ) -> InputFormat:
         """Determine the input format from the option or file
@@ -428,10 +428,10 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     def _make_node(
         self,
+        *,
         text: str,
         data_path: Path,
         language_cls: LanguageCls,
-        *,
         fragment: _GeneratedFragment,
     ) -> list[nodes.Node]:
         """Create a literal_block node."""
@@ -476,8 +476,8 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
 
     @staticmethod
     def _resolve_variable_form(
-        language_cls: LanguageCls,
         *,
+        language_cls: LanguageCls,
         options: _CommonOptions,
         both_variable_forms: bool,
     ) -> VariableForm | None:

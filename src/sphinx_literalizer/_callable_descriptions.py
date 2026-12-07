@@ -30,6 +30,7 @@ def _describe(
     name: str,
     language: str,
     parameter_names: list[str],
+    /,
     **options: Unpack[_CallableOptions],
 ) -> str:
     """Render an inline signature using caller-selected naming
@@ -64,7 +65,7 @@ def _describe(
 
 
 @beartype
-def register_callable_filter(app: Sphinx) -> None:
+def register_callable_filter(app: Sphinx, /) -> None:
     """Register only when sphinx-jinja2 is enabled, in either order."""
     if "sphinx_jinja2" not in app.extensions:
         return
