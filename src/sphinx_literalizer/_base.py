@@ -59,7 +59,7 @@ from ._support import (
 __all__ = ("_BaseLiteralizerDirective",)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _ReferenceOptions:
     """Case and key for reference markers in the input."""
 
@@ -67,7 +67,7 @@ class _ReferenceOptions:
     key: str
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _Rendered:
     """Rendered source and the language that produced it."""
 

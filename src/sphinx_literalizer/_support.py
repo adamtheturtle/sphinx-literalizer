@@ -488,7 +488,7 @@ def _boolean_option(value: str, /) -> bool:
     )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _QualifiedImport:
     """A PureScript module name and its import alias."""
 
@@ -496,7 +496,7 @@ class _QualifiedImport:
     alias: str
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _QualifiedImports:
     """Qualified imports in the order given by the directive."""
 
