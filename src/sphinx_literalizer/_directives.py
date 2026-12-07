@@ -197,7 +197,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
         )
         source = data_path.read_text(encoding="utf-8")
 
-        def _do(language_spec: Language) -> LiteralizeResult:
+        def _do(language_spec: Language, /) -> LiteralizeResult:
             """Render *source* with the built language."""
             return literalize(
                 source=source,
@@ -217,7 +217,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
             language_name=language_name,
             language_cls=language_cls,
             render=_do,
-            prepare_language=lambda spec: spec,
+            prepare_language=lambda spec, /: spec,
             options=options,
         )
         if rendered is None:
@@ -387,7 +387,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         "per-element": directives.flag,
         "call-transform": directives.unchanged_required,
         "zip-file": directives.unchanged_required,
-        "zip-input-format": lambda x: directives.choice(
+        "zip-input-format": lambda x, /: directives.choice(
             argument=x,
             values=("json", "json5", "yaml", "toml"),
         ),
@@ -419,7 +419,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         # of these actually share a prefix, but this keeps it robust.
         placeholder = re.compile(pattern=r"\$index|\$zipped|\$call|\$0")
 
-        def _call_transform(context: CallContext) -> str:
+        def _call_transform(context: CallContext, /) -> str:
             """Substitute call-context placeholders in the template."""
             zipped = "" if context.zipped is None else context.zipped
             replacements = {
@@ -593,7 +593,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         )
         source = data_path.read_text(encoding="utf-8")
 
-        def _do(language_spec: Language) -> LiteralizeResult:
+        def _do(language_spec: Language, /) -> LiteralizeResult:
             """Render the calls for *source* with the built language."""
             scope = _CURRENT_REFERENCES.get()
             format_constructor = language_spec.format_constructor_target
@@ -632,7 +632,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
                     scope.prepare_language
                     if scope is not None
                     and options.heterogeneous_strategy in {None, "auto"}
-                    else lambda spec: spec
+                    else lambda spec, /: spec
                 ),
                 options=options,
             )

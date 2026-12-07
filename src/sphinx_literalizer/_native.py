@@ -154,7 +154,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
             data_path=data.path, options=options
         )
 
-        def render(language: Language) -> LiteralizeResult:
+        def render(language: Language, /) -> LiteralizeResult:
             """Render one complete native expression per source row."""
             return literalize_invocations(
                 source=data.text,
@@ -173,7 +173,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
             language_name=options.language,
             language_cls=language_cls,
             render=render,
-            prepare_language=lambda spec: spec,
+            prepare_language=lambda spec, /: spec,
             options=options,
         )
         if rendered is None:
