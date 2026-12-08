@@ -113,7 +113,7 @@ def make_options_app(
     )
 
 
-def options_programs(app: SphinxTestApp) -> list[str]:
+def options_programs(*, app: SphinxTestApp) -> list[str]:
     """Read the actual combined and independently wrapped blocks."""
     blocks = list(
         app.env.get_doctree(docname="index").findall(

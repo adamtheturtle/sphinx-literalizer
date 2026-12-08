@@ -37,7 +37,7 @@ def _build_group(
     return app
 
 
-def _blocks(app: SphinxTestApp) -> list[nodes.literal_block]:
+def _blocks(*, app: SphinxTestApp) -> list[nodes.literal_block]:
     """Read the actual generated code nodes."""
     return list(
         app.env.get_doctree(docname="index").findall(
