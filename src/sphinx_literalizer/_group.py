@@ -28,7 +28,7 @@ class _ReferenceBinding:
     language: Language
 
 
-@dataclass(kw_only=True)
+@dataclass(frozen=False, kw_only=True)
 class _ReferenceScope:
     """Binding knowledge confined to one explicitly opted-in group."""
 
