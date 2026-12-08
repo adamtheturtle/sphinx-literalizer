@@ -550,6 +550,17 @@ containers = [
     "sphinx_literalizer",
 ]
 
+[[tool.importlinter.contracts]]
+id = "directive-registration"
+name = "Only extension setup imports the concrete directive implementations"
+type = "protected"
+protected_modules = [
+    "sphinx_literalizer._directives",
+    "sphinx_literalizer._native",
+]
+allowed_importers = [ "sphinx_literalizer" ]
+as_packages = false
+
 [tool.fixit]
 disable = [ "fixit.rules" ]
 enable = [
