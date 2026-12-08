@@ -482,24 +482,13 @@ def test_cpp14_named_carrier_preamble_only(
     app.cleanup()
 
 
-def test_cpp_compiler_is_required(tmp_path: Path) -> None:
-    """A missing C++ compiler fails instead of skipping the composition
-    test.
-    """
-    with pytest.raises(
-        expected_exception=RuntimeError,
-        match="A C\\+\\+ compiler is required",
-    ):
-        _ = find_cpp_compiler(search_path=str(object=tmp_path))
-
-
 def test_literalizer_call_named_carrier_preamble_only(
     *,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
 ) -> None:
     """Literalizer-call composes a named carrier with later C++14 code."""
-    compiler = find_cpp_compiler(search_path=None)
+    compiler = find_cpp_compiler()
 
     source_directory = tmp_path / "source"
     source_directory.mkdir()

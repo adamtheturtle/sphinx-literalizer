@@ -100,7 +100,7 @@ def test_cpp_group_compiles(
     # Compile the rendered document, then verify its values at runtime.
     _ = subprocess.run(  # noqa: S603
         args=[
-            find_cpp_compiler(search_path=None),
+            find_cpp_compiler(),
             "-std=c++14",
             "-Wall",
             "-Wextra",
