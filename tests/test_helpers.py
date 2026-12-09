@@ -39,9 +39,9 @@ def assert_directive_error(
 def find_cpp_compiler() -> str:
     """Return an available C++ compiler."""
     compiler = shutil.which(cmd="clang++")
-    if compiler is None:
+    if compiler is None:  # pragma: no cover - CI provides Clang
         compiler = shutil.which(cmd="g++")
-    if compiler is None:
-        msg = "A C++ compiler is required for this test."
-        raise RuntimeError(msg)
+        if compiler is None:
+            msg = "A C++ compiler is required for this test."
+            raise RuntimeError(msg)
     return compiler

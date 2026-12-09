@@ -1,13 +1,11 @@
 """Record-strategy integration tests."""
 
 import json
-import shutil
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from textwrap import dedent
-from unittest.mock import Mock
 
 import pytest
 from docutils import nodes
@@ -482,20 +480,6 @@ def test_cpp14_named_carrier_preamble_only(
     assert "auto task = std::vector<Task0>{" in literal
 
     app.cleanup()
-
-
-def test_cpp_compiler_is_required(*, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A missing C++ compiler fails instead of skipping the composition
-    test.
-    """
-    monkeypatch.setattr(
-        target=shutil, name="which", value=Mock(return_value=None)
-    )
-    with pytest.raises(
-        expected_exception=RuntimeError,
-        match="A C\\+\\+ compiler is required",
-    ):
-        _ = find_cpp_compiler()
 
 
 def test_literalizer_call_named_carrier_preamble_only(

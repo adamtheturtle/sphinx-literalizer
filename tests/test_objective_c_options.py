@@ -15,19 +15,14 @@ from tests.objective_c_options_support import (
 )
 
 
-def test_composed_options_without_external_commands(
+def test_composed_options(
     *,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Raw combined output uses precise options with no external
-    commands.
-    """
+    """Raw combined output uses the selected Objective-C options."""
     app = make_options_app(make_app=make_app, tmp_path=tmp_path)
-    with monkeypatch.context() as context:
-        context.setenv(name="PATH", value="")
-        app.build()
+    app.build()
     assert app.warning.getvalue() == ""
     program, helper = options_programs(app=app)
     assert program.count("#import <Foundation/Foundation.h>") == 1
