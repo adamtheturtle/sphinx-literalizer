@@ -42,6 +42,7 @@ __all__ = (
     "_LiteralizerCallOptions",
     "_LiteralizerOptions",
     "_OptionValidator",
+    "_QualifiedImports",
     "_all_formats",
     "_common_option_args",
     "_enum_member",
@@ -137,7 +138,7 @@ def _is_string_list(value: object, /) -> TypeGuard[list[str]]:
 
 
 @beartype
-def _language_name(lang_cls: LanguageCls) -> str:
+def _language_name(*, lang_cls: LanguageCls) -> str:
     """Return the directive language key for a language class."""
     pygments_name = lang_cls.pygments_name
     if pygments_name is None or pygments_name == "text":
@@ -146,7 +147,7 @@ def _language_name(lang_cls: LanguageCls) -> str:
 
 
 @beartype
-def _language_owned_enum_members(  # noqa: NTR001
+def _language_owned_enum_members(
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
     """Return the members of an enum defined only by some language
@@ -163,7 +164,7 @@ def _language_owned_enum_members(  # noqa: NTR001
 
 
 @beartype
-def _field_enum_members(  # noqa: NTR001
+def _field_enum_members(
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
     """Read an optional enum option from its constructor field default."""
@@ -188,29 +189,29 @@ _FORMAT_OPTION_GETTERS: dict[
     str,
     Callable[[LanguageCls], Iterable[enum.Enum]],
 ] = {
-    "date-format": lambda cls: cls.DateFormats,
-    "datetime-format": lambda cls: cls.DatetimeFormats,
-    "sequence-format": lambda cls: cls.SequenceFormats,
-    "set-format": lambda cls: cls.SetFormats,
-    "bytes-format": lambda cls: cls.BytesFormats,
-    "comment-format": lambda cls: cls.CommentFormats,
-    "variable-type-hints": lambda cls: cls.VariableTypeHints,
-    "declaration-style": lambda cls: cls.DeclarationStyles,
-    "dict-entry-style": lambda cls: cls.DictEntryStyles,
-    "dict-format": lambda cls: cls.DictFormats,
-    "float-format": lambda cls: cls.FloatFormats,
-    "integer-format": lambda cls: cls.IntegerFormats,
-    "numeric-literal-suffix": lambda cls: cls.NumericLiteralSuffixes,
-    "numeric-separator": lambda cls: cls.NumericSeparators,
-    "numeric-style": lambda cls: cls.NumericStyles,
-    "string-format": lambda cls: cls.StringFormats,
-    "trailing-comma": lambda cls: cls.TrailingCommas,
-    "language-version": lambda cls: cls.VersionFormats,
-    "empty-dict-key": lambda cls: cls.EmptyDictKey,
-    "heterogeneous-strategy": lambda cls: cls.HeterogeneousStrategies,
-    "call-style": lambda cls: cls.CallStyles,
-    "json-type": lambda cls: cls.JsonTypes,
-    "json-rendering": lambda cls: _language_owned_enum_members(
+    "date-format": lambda cls, /: cls.DateFormats,
+    "datetime-format": lambda cls, /: cls.DatetimeFormats,
+    "sequence-format": lambda cls, /: cls.SequenceFormats,
+    "set-format": lambda cls, /: cls.SetFormats,
+    "bytes-format": lambda cls, /: cls.BytesFormats,
+    "comment-format": lambda cls, /: cls.CommentFormats,
+    "variable-type-hints": lambda cls, /: cls.VariableTypeHints,
+    "declaration-style": lambda cls, /: cls.DeclarationStyles,
+    "dict-entry-style": lambda cls, /: cls.DictEntryStyles,
+    "dict-format": lambda cls, /: cls.DictFormats,
+    "float-format": lambda cls, /: cls.FloatFormats,
+    "integer-format": lambda cls, /: cls.IntegerFormats,
+    "numeric-literal-suffix": lambda cls, /: cls.NumericLiteralSuffixes,
+    "numeric-separator": lambda cls, /: cls.NumericSeparators,
+    "numeric-style": lambda cls, /: cls.NumericStyles,
+    "string-format": lambda cls, /: cls.StringFormats,
+    "trailing-comma": lambda cls, /: cls.TrailingCommas,
+    "language-version": lambda cls, /: cls.VersionFormats,
+    "empty-dict-key": lambda cls, /: cls.EmptyDictKey,
+    "heterogeneous-strategy": lambda cls, /: cls.HeterogeneousStrategies,
+    "call-style": lambda cls, /: cls.CallStyles,
+    "json-type": lambda cls, /: cls.JsonTypes,
+    "json-rendering": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="JsonRenderings",
     ),
@@ -218,23 +219,23 @@ _FORMAT_OPTION_GETTERS: dict[
     # the option rather than nested in each of their class bodies, so
     # the attribute to look for is the lowercase alias rather than the
     # name of the enum itself.
-    "record-map-value-typing": lambda cls: _language_owned_enum_members(
+    "record-map-value-typing": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="record_map_value_typings",
     ),
-    "bool-format": lambda cls: cls.BoolFormats,
-    "annotation-evaluation": lambda cls: _language_owned_enum_members(
+    "bool-format": lambda cls, /: cls.BoolFormats,
+    "annotation-evaluation": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="AnnotationEvaluations",
     ),
-    "union-format": lambda cls: _language_owned_enum_members(
+    "union-format": lambda cls, /: _language_owned_enum_members(
         lang_cls=cls,
         name="UnionFormats",
     ),
-    "native-argument-layout": lambda cls: _field_enum_members(
+    "native-argument-layout": lambda cls, /: _field_enum_members(
         lang_cls=cls, name="native_argument_layout"
     ),
-    "native-collection-layout": lambda cls: _field_enum_members(
+    "native-collection-layout": lambda cls, /: _field_enum_members(
         lang_cls=cls, name="native_collection_layout"
     ),
 }
@@ -250,13 +251,14 @@ _COLLECTION_LAYOUT_VALUES: tuple[str, ...] = tuple(
 
 @beartype
 @cache
-def _all_formats() -> dict[str, dict[tuple[str, str], enum.Enum]]:  # noqa: NTR001
+def _all_formats() -> dict[str, dict[str, dict[str, enum.Enum]]]:
     """Build format lookup dicts for all format options."""
     return {
         option_name: {
-            (lang_name, member.name.lower()): member
+            lang_name: {
+                member.name.lower(): member for member in getter(lang_cls)
+            }
             for lang_name, lang_cls in _language_types().items()
-            for member in getter(lang_cls)
         }
         for option_name, getter in _FORMAT_OPTION_GETTERS.items()
     }
@@ -264,24 +266,33 @@ def _all_formats() -> dict[str, dict[tuple[str, str], enum.Enum]]:  # noqa: NTR0
 
 @beartype
 @cache
-def _all_format_values() -> dict[str, tuple[str, ...]]:  # noqa: NTR001
+def _all_format_values() -> dict[str, tuple[str, ...]]:
     """Build sorted unique value tuples for all format options."""
     return {
-        option_name: tuple(sorted({v for _, v in formats}))
+        option_name: tuple(
+            sorted(
+                {
+                    value
+                    for language_formats in formats.values()
+                    for value in language_formats
+                }
+            )
+        )
         for option_name, formats in _all_formats().items()
     }
 
 
 @beartype
 def _lookup_format(
+    *,
     language_name: str,
     directive_name: str,
     format_value: str,
-    formats: dict[tuple[str, str], enum.Enum],
+    formats: dict[str, dict[str, enum.Enum]],
 ) -> enum.Enum:
     """Look up a format enum member by language and value."""
     try:
-        return formats[(language_name, format_value)]
+        return formats[language_name][format_value]
     except KeyError:
         msg = (
             f"Language '{language_name}' does not support "
@@ -291,7 +302,7 @@ def _lookup_format(
 
 
 @beartype
-def _enum_member[E: enum.Enum](cls: type[E], value: str) -> E:
+def _enum_member[E: enum.Enum](*, cls: type[E], value: str) -> E:
     """Look up an enum member by its case-insensitive name.
 
     Raises a clean ``_DirectiveError`` (rather than the ``KeyError`` from
@@ -313,6 +324,7 @@ def _enum_member[E: enum.Enum](cls: type[E], value: str) -> E:
 @beartype
 def _substitute_placeholder(
     match: re.Match[str],
+    /,
     *,
     replacements: Mapping[str, str],
 ) -> str:
@@ -324,6 +336,7 @@ def _substitute_placeholder(
 
 @beartype
 def _parse_modifiers(
+    *,
     language_cls: LanguageCls,
     value: str,
 ) -> frozenset[enum.Enum]:
@@ -348,7 +361,7 @@ def _optional_modifiers(
 
 
 @beartype
-def _parse_record_shape_names(value: str) -> dict[frozenset[str], str]:
+def _parse_record_shape_names(*, value: str) -> dict[frozenset[str], str]:
     """Parse the ``:record-shape-names:`` inline mapping.
 
     The value is a semicolon-separated list of ``key1,key2=Name``
@@ -394,6 +407,7 @@ def _parse_record_shape_names(value: str) -> dict[frozenset[str], str]:
 
 @beartype
 def _parse_record_null_substitutions(
+    *,
     value: str,
 ) -> dict[str, _JSONValue]:
     """Parse the ``:record-null-substitutions:`` JSON object.
@@ -418,11 +432,12 @@ def _parse_record_null_substitutions(
 
 @beartype
 def _make_format_validator(
+    *,
     option_name: str,
 ) -> Callable[[str], str]:
     """Create a directive choice validator for a format option."""
 
-    def validator(x: str) -> str:
+    def validator(x: str, /) -> str:
         """Validate that *x* is a known value for this format option."""
         return directives.choice(
             argument=x,
@@ -454,7 +469,7 @@ _DEFAULT_HETEROGENEOUS_STRATEGY_PRECEDENCE: tuple[str, ...] = (
 
 
 @beartype
-def _heterogeneous_strategy_validator(x: str) -> str:
+def _heterogeneous_strategy_validator(x: str, /) -> str:
     """Validate ``:heterogeneous-strategy:``, also accepting ``auto``."""
     return directives.choice(
         argument=x,
@@ -466,17 +481,32 @@ def _heterogeneous_strategy_validator(x: str) -> str:
 
 
 @beartype
-def _boolean_option(value: str) -> bool:
+def _boolean_option(value: str, /) -> bool:
     """Accept explicit booleans so a directive can override a default."""
     return (
         directives.choice(argument=value, values=("true", "false")) == "true"
     )
 
 
+@dataclass(frozen=True, kw_only=True)
+class _QualifiedImport:
+    """A PureScript module name and its import alias."""
+
+    module: str
+    alias: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class _QualifiedImports:
+    """Qualified imports in the order given by the directive."""
+
+    entries: tuple[_QualifiedImport, ...]
+
+
 @beartype
-def _qualified_imports(value: str) -> tuple[tuple[str, str], ...]:  # noqa: NTR001
+def _qualified_imports(value: str, /) -> _QualifiedImports:
     """Parse comma-separated PureScript module and alias pairs."""
-    imports: list[tuple[str, str]] = []
+    imports: list[_QualifiedImport] = []
     for entry in value.split(sep=","):
         module, separator, alias = entry.partition("=")
         module = module.strip()
@@ -484,8 +514,8 @@ def _qualified_imports(value: str) -> tuple[tuple[str, str], ...]:  # noqa: NTR0
         if separator == "" or module == "" or alias == "":
             msg = "Use Module=Alias for each qualified import."
             raise ValueError(msg)
-        imports.append((module, alias))
-    return tuple(imports)
+        imports.append(_QualifiedImport(module=module, alias=alias))
+    return _QualifiedImports(entries=tuple(imports))
 
 
 _EMITTER_OPTIONS: dict[str, _OptionValidator] = {
@@ -503,17 +533,17 @@ _EMITTER_OPTIONS: dict[str, _OptionValidator] = {
 _COMMON_OPTIONS: dict[str, _OptionValidator] = {
     **_EMITTER_OPTIONS,
     "initial-column": directives.nonnegative_int,
-    "language": lambda x: directives.choice(
+    "language": lambda x, /: directives.choice(
         argument=x,
         values=tuple(_language_types()),
     ),
-    "input-format": lambda x: directives.choice(
+    "input-format": lambda x, /: directives.choice(
         argument=x,
         values=("json", "json5", "yaml", "toml"),
     ),
     "pre-indent-level": directives.nonnegative_int,
     "indent": directives.nonnegative_int,
-    "indent-char": lambda x: directives.choice(
+    "indent-char": lambda x, /: directives.choice(
         argument=x,
         values=("spaces", "tabs"),
     ),
@@ -538,12 +568,12 @@ _COMMON_OPTIONS: dict[str, _OptionValidator] = {
     "heterogeneous-value-name": directives.unchanged_required,
     "skip-if-unrepresentable": directives.flag,
     "wrap-in-file": directives.flag,
-    "ref-case": lambda x: directives.choice(
+    "ref-case": lambda x, /: directives.choice(
         argument=x,
         values=_IDENTIFIER_CASE_VALUES,
     ),
     "ref-key": directives.unchanged_required,
-    "collection-layout": lambda x: directives.choice(
+    "collection-layout": lambda x, /: directives.choice(
         argument=x,
         values=_COLLECTION_LAYOUT_VALUES,
     ),
@@ -788,7 +818,7 @@ def optional_option[T](
 
 
 @beartype
-def _common_option_args(options: Mapping[str, object]) -> _CommonOptionArgs:
+def _common_option_args(*, options: Mapping[str, object]) -> _CommonOptionArgs:
     """Extract the shared options from a directive's raw option
     mapping.
     """

@@ -19,7 +19,7 @@ __all__ = (
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _ReferenceBinding:
     """An actual declaration and the options that produced it."""
 
@@ -28,7 +28,7 @@ class _ReferenceBinding:
     language: Language
 
 
-@dataclass
+@dataclass(frozen=True, kw_only=True)
 class _ReferenceScope:
     """Binding knowledge confined to one explicitly opted-in group."""
 
@@ -132,7 +132,7 @@ _CURRENT_REFERENCES: ContextVar[_ReferenceScope | None] = ContextVar(
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _GeneratedFragment:
     """Requested file-scope entries and the code they support."""
 

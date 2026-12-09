@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import ClassVar, override
@@ -38,6 +39,14 @@ from ._support import (
     optional_option,
     typed_option,
 )
+
+
+@dataclass(frozen=True, kw_only=True)
+class _ZipSource:
+    """Text and format for optional input to zip with the main data."""
+
+    text: str | None
+    input_format: InputFormat | None
 
 
 @beartype
@@ -179,7 +188,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
         # complete source file.
         if wrap_in_file:
             include_delimiters = True
-        ref_case, ref_key = self._resolve_ref_options(options=options)
+        reference = self._resolve_ref_options(options=options)
         collection_layout = self._resolve_collection_layout(options=options)
 
         input_format = self._resolve_input_format(
@@ -188,7 +197,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
         )
         source = data_path.read_text(encoding="utf-8")
 
-        def _do(language_spec: Language) -> LiteralizeResult:  # noqa: NTR001
+        def _do(language_spec: Language, /) -> LiteralizeResult:
             """Render *source* with the built language."""
             return literalize(
                 source=source,
@@ -198,8 +207,8 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
                 include_delimiters=include_delimiters,
                 variable_form=variable_form,
                 wrap_in_file=wrap_in_file,
-                ref_case=ref_case,
-                ref_key=ref_key,
+                ref_case=reference.case,
+                ref_key=reference.key,
                 record_null_substitutions=options.record_null_substitutions,
                 collection_layout=collection_layout,
             )
@@ -208,12 +217,13 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
             language_name=language_name,
             language_cls=language_cls,
             render=_do,
-            prepare_language=lambda spec: spec,
+            prepare_language=lambda spec, /: spec,
             options=options,
         )
         if rendered is None:
             return []
-        result, language_spec = rendered
+        result = rendered.result
+        language_spec = rendered.language
         self._record_reference(
             options=options,
             variable_form=variable_form,
@@ -377,7 +387,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         "per-element": directives.flag,
         "call-transform": directives.unchanged_required,
         "zip-file": directives.unchanged_required,
-        "zip-input-format": lambda x: directives.choice(
+        "zip-input-format": lambda x, /: directives.choice(
             argument=x,
             values=("json", "json5", "yaml", "toml"),
         ),
@@ -409,7 +419,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         # of these actually share a prefix, but this keeps it robust.
         placeholder = re.compile(pattern=r"\$index|\$zipped|\$call|\$0")
 
-        def _call_transform(context: CallContext) -> str:
+        def _call_transform(context: CallContext, /) -> str:
             """Substitute call-context placeholders in the template."""
             zipped = "" if context.zipped is None else context.zipped
             replacements = {
@@ -427,15 +437,15 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
 
         return _call_transform
 
-    def _resolve_zip_source(  # noqa: NTR001
+    def _resolve_zip_source(
         self,
         *,
         options: _LiteralizerCallOptions,
-    ) -> tuple[str | None, InputFormat | None]:
+    ) -> _ZipSource:
         """Read the optional ``:zip-file:`` and resolve its format."""
         zip_file_value = options.zip_file
         if zip_file_value is None:
-            return None, None
+            return _ZipSource(text=None, input_format=None)
         env = self.env
         zip_path = (Path(env.srcdir) / zip_file_value).resolve()
         env.note_dependency(filename=str(object=zip_path))
@@ -444,7 +454,10 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
             explicit=options.zip_input_format,
             option_name="zip-input-format",
         )
-        return zip_path.read_text(encoding="utf-8"), zip_input_format
+        return _ZipSource(
+            text=zip_path.read_text(encoding="utf-8"),
+            input_format=zip_input_format,
+        )
 
     def _resolve_comment_source(
         self,
@@ -548,11 +561,10 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
             ]
         else:
             parameter_names = []
-        wrap_in_file = options.wrap_in_file
 
         call_transform = self._build_call_transform(options=options)
 
-        ref_case, ref_key = self._resolve_ref_options(options=options)
+        reference = self._resolve_ref_options(options=options)
         collection_layout = self._resolve_collection_layout(options=options)
         variable_form = self._resolve_variable_form(
             language_cls=language_cls,
@@ -570,7 +582,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
             if ref.strip() != ""
         )
 
-        zip_source, zip_input_format = self._resolve_zip_source(
+        zip_source = self._resolve_zip_source(
             options=options,
         )
         comment_source = self._resolve_comment_source(options=options)
@@ -581,7 +593,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         )
         source = data_path.read_text(encoding="utf-8")
 
-        def _do(language_spec: Language) -> LiteralizeResult:  # noqa: NTR001
+        def _do(language_spec: Language, /) -> LiteralizeResult:
             """Render the calls for *source* with the built language."""
             scope = _CURRENT_REFERENCES.get()
             format_constructor = language_spec.format_constructor_target
@@ -597,14 +609,14 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
                 ),
                 parameter_names=parameter_names,
                 call_transform=call_transform,
-                zip_source=zip_source,
-                zip_input_format=zip_input_format,
+                zip_source=zip_source.text,
+                zip_input_format=zip_source.input_format,
                 comment_source=comment_source,
                 per_element=options.per_element,
-                wrap_in_file=wrap_in_file,
-                ref_case=ref_case,
+                wrap_in_file=options.wrap_in_file,
+                ref_case=reference.case,
                 consumable_refs=consumable_refs,
-                ref_key=ref_key,
+                ref_key=reference.key,
                 ref_values=None if scope is None else scope.values(),
                 collection_layout=collection_layout,
                 variable_form=variable_form,
@@ -620,7 +632,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
                     scope.prepare_language
                     if scope is not None
                     and options.heterogeneous_strategy in {None, "auto"}
-                    else lambda spec: spec
+                    else lambda spec, /: spec
                 ),
                 options=options,
             )
@@ -633,11 +645,12 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
 
         if rendered is None:
             return []
-        result, language_spec = rendered
+        result = rendered.result
+        language_spec = rendered.language
 
         scope = _CURRENT_REFERENCES.get()
         if scope is not None:
-            scope.validate(language=language_spec, ref_case=ref_case)
+            scope.validate(language=language_spec, ref_case=reference.case)
 
         code = result.code
         if pre_indent_level > 0:

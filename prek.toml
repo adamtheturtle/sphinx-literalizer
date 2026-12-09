@@ -145,6 +145,7 @@ hooks = [
     types = ["python"],
     files = { glob = ["tests/**/*.py", "conftest.py"] },
     stages = ["pre-commit"],
+    groups = ["lint-pre-commit"],
   },
   {
     id = "actionlint",
@@ -446,6 +447,18 @@ hooks = [
     groups = ["lint-manual"]
   },
   {
+    id = "format-dedent",
+    name = "Format multiline strings with dedent",
+    entry = "uv run --locked --isolated --python 3.14 --only-group format-dedent format-dedent --add-dedent --write --keyword-argument --line-length 79",
+    language = "python",
+    additional_dependencies = ["uv==0.13.10"],
+    types = ["python"],
+    files = { glob = "**/*.py" },
+    stages = ["pre-commit"],
+    groups = ["lint-pre-commit"],
+    priority = 199,
+  },
+  {
     id = "ruff-check-fix",
     priority = 200,
     name = "Ruff check fix",
@@ -689,9 +702,66 @@ hooks = [
     entry = "uv run --group=dev no-tuple-returns",
     language = "python",
     additional_dependencies = ["uv==0.11.7"],
-    files = { glob = "src/**" },
+    files = { glob = ["src/**", "conftest.py", "docs/**", "tests/**"] },
     types_or = ["python", "pyi"],
     stages = ["pre-commit"],
     require_serial = true,
+  },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "import-linter",
+    name = "Import Linter",
+    entry = "uv run --locked --group=dev lint-imports --no-cache",
+    language = "system",
+    pass_filenames = false,
+    always_run = true,
+    stages = ["pre-push"],
+    groups = ["lint-pre-push"]
+  }
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "pydoclint",
+    name = "Check Python docstrings",
+    entry = "uv run --group=dev pydoclint src conftest.py docs tests",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.11.7"],
+    stages = ["pre-commit"],
+    files = { glob = ["src/**", "prek.toml", ".pre-commit-config.yaml", "pyproject.toml", "conftest.py", "docs/**", "tests/**"] },
+    groups = ["lint-pre-commit"],
+  },
+  {
+    id = "sphinx-coverage",
+    name = "Report Sphinx Python API coverage",
+    entry = "uv run --group=dev sphinx-build -M coverage docs/source docs/build -d docs/build/.doctrees-coverage",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.11.7"],
+    stages = ["manual"],
+    groups = ["lint-manual"],
+  },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "fixit",
+    name = "Check Python code with Fixit",
+    entry = "uv run --project .github/fixit --locked --isolated fixit lint src conftest.py docs tests",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.11.7"],
+    stages = ["pre-commit"],
+    files = { glob = ["src/**", "pyproject.toml", "prek.toml", ".github/fixit/**", "conftest.py", "docs/**", "tests/**"] },
+    groups = ["lint-pre-commit"],
   },
 ]

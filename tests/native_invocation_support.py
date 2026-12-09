@@ -116,7 +116,7 @@ def build_native_app(
     return app
 
 
-def native_program(app: SphinxTestApp) -> str:
+def native_program(*, app: SphinxTestApp) -> str:
     """Extract exactly the code emitted by Sphinx, including preambles."""
     blocks = list(
         app.env.get_doctree(docname="guide/native").findall(
