@@ -20,12 +20,11 @@ license = "MIT"
 authors = [
     { name = "Adam Dangoor", email = "adamdangoor@gmail.com" },
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: Sphinx :: Extension",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
@@ -79,7 +78,7 @@ dev = [
     "shellcheck-py==0.11.0.1",
     "shfmt-py==4.3.0",
     "snapper-fmt==0.11.10",
-    "sphinx==9.1.1",
+    "sphinx==9.2.0",
     "sphinx-combine==2026.12.1",
     "sphinx-copybutton==0.5.2",
     "sphinx-jinja2==0.1.0",
