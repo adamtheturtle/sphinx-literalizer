@@ -52,4 +52,4 @@ See the `full documentation <https://adamtheturtle.github.io/sphinx-literalizer/
    :target: https://github.com/adamtheturtle/sphinx-literalizer/actions
 .. |PyPI| image:: https://badge.fury.io/py/sphinx-literalizer.svg
    :target: https://badge.fury.io/py/sphinx-literalizer
-.. |minimum-python-version| replace:: 3.12
+.. |minimum-python-version| replace:: 3.13

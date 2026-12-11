@@ -14,7 +14,7 @@ jobs:
   build:
     strategy:
       matrix:
-        python-version: ['3.12', '3.13', '3.14', '3.15']
+        python-version: ['3.13', '3.14', '3.15']
         # Release branches use ARM runner capacity.
         platform:
           - ${{ startsWith(github.head_ref, 'release/') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
