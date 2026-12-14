@@ -637,7 +637,7 @@ wheels = [
 
 [[package]]
 name = "doccmd"
-version = "2026.9.16.1"
+version = "2026.12.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
@@ -651,9 +651,9 @@ dependencies = [
     { name = "sybil-extras" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/19/fb/eccce72fadfb1893246d03ce1fea41f002dd6febeaae700dbafbaa8adbf6/doccmd-2026.9.16.1.tar.gz", hash = "sha256:210cdfa64ce1eeae0cb1d2ec9673d0259ce6decdd9dfd4ee11e075f27a0f1209", size = 210110, upload-time = "2026-09-16T23:25:57.753Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/00/a1/574b697db524352dedd9630a2196e96482b0d181439e68a450650f4e7817/doccmd-2026.12.10.tar.gz", hash = "sha256:c240158a2a772d7f9242feeaf15246b9add5050d804ee6763a6ec947a10ee966", size = 263002, upload-time = "2026-12-10T22:09:50.172Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/44/b7/acbda96374385b4b016397731a5e382a7606951a8cb7fb04dc1fb57fd5d4/doccmd-2026.9.16.1-py3-none-any.whl", hash = "sha256:6ad0654a86c298702478554b1f23bf34f85d081f82d8d54a27a448138ac7623e", size = 23038, upload-time = "2026-09-16T23:25:56.469Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/cc/d0cf026a2f7fb3e16f472193fd7389113da4d61cd509ecf38f4fc9c4d41f/doccmd-2026.12.10-py3-none-any.whl", hash = "sha256:9d40b9d88cf6c3114966bfd99345d581c9a463a3f1d99268a5977f5e2cf11565", size = 23780, upload-time = "2026-12-10T22:09:48.452Z" },
 ]
 
 [[package]]
@@ -2526,7 +2526,7 @@ dev = [
     { name = "deptry", specifier = "==0.25.1" },
     { name = "doc8", specifier = "==2.0.0" },
     { name = "doc8-inline-markup", specifier = "==2026.11.18.3" },
-    { name = "doccmd", specifier = "==2026.9.16.1" },
+    { name = "doccmd", specifier = "==2026.12.10" },
     { name = "furo", specifier = "==2025.12.19" },
     { name = "import-linter", specifier = "==2.17" },
     { name = "interrogate", specifier = "==1.7.0" },
@@ -2792,17 +2792,18 @@ wheels = [
 
 [[package]]
 name = "sybil-extras"
-version = "2026.8.16"
+version = "2026.11.23"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
     { name = "markdown-it-py" },
     { name = "myst-parser" },
     { name = "sybil" },
+    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/15/2a3b048a6d12e03641b5ce5df69eac13aa3b579542354adca78c0db66480/sybil_extras-2026.8.16.tar.gz", hash = "sha256:79c8dda5d2261b93d7885edbdfb534a0b6ebf3c4f8c8a53d400734a556fd402d", size = 119266, upload-time = "2026-08-16T09:17:42.801Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/dc/ed9fd93150c0d79beffbabe326a75d9df20dcf5b88713cbb441d63817bd4/sybil_extras-2026.11.23.tar.gz", hash = "sha256:f815774d360f0a2efba74b2d548b6b2aa893c41ebaf8dbcdc7e72297447e570c", size = 132221, upload-time = "2026-11-23T12:12:43.551Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/43/fb/8f1ebdd721b12be7f1428f820c983f3cbe3ef3e39d9d78240db1b260e3bd/sybil_extras-2026.8.16-py3-none-any.whl", hash = "sha256:9dd08d8a2b24c643170f88bc4d9c15464fc4a3c2829d844d68c1f3f76c3597ce", size = 87648, upload-time = "2026-08-16T09:17:41.183Z" },
+    { url = "https://files.pythonhosted.org/packages/88/45/5b9e10fe3d420596b419395fdcb5c386ca964ea1b1497cd25e4d30169571/sybil_extras-2026.11.23-py3-none-any.whl", hash = "sha256:8a4f52a1b7a67cc3cf9c624b3b23cb3a70b3a7b4c80793bdf666ad508bb20132", size = 92106, upload-time = "2026-11-23T12:12:42.276Z" },
 ]
 
 [[package]]
