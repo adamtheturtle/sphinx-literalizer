@@ -988,11 +988,11 @@ wheels = [
 
 [[package]]
 name = "jsonc-document"
-version = "2026.10.15"
+version = "2026.12.11"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/71/8c/bb4eee8cf2e918706c56b0cd3cac51b812f3202408427aefc3219a0f6705/jsonc_document-2026.10.15.tar.gz", hash = "sha256:fbe17fa2ae2b5f5058f07e6480b6530f656927e0ec492c009bc5af875e7e07f7", size = 41370, upload-time = "2026-10-15T20:44:00.356Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/bd/695b5334a7ac7f534f609faed9d9dd2324b10aae4ef2383a35b277a76c2f/jsonc_document-2026.12.11.tar.gz", hash = "sha256:ec4148cb4ba51f4256a87cb3f8caefc028b6812f3cb75e2776b7f47478d168c6", size = 76454, upload-time = "2026-12-11T14:46:09.136Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/17/f0/8b69461a383f5f31cc44eda98b1c91f8817101e921c51da05b9b461c909e/jsonc_document-2026.10.15-py3-none-any.whl", hash = "sha256:99d9eb17b923125790e53821e5576bc9924318513060018b1794e287c9a7a3de", size = 9696, upload-time = "2026-10-15T20:43:58.844Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/62/e4edd8341878411d3d4b5b4678c93f1a1e2034e4baa99c0df271c73b6e50/jsonc_document-2026.12.11-py3-none-any.whl", hash = "sha256:d1ae8d05f4afd1465425c68784f6a72c95f3b074e51c8f85656ff76c01c41f3c", size = 9917, upload-time = "2026-12-11T14:46:08.236Z" },
 ]
 
 [[package]]
