@@ -979,11 +979,11 @@ wheels = [
 
 [[package]]
 name = "json5-document"
-version = "2026.10.15.1"
+version = "2026.12.11"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/7c/e4/ed48d6868fb633cea8eb2422926f4b0a7600d996e7a9ad8ad317af4c22db/json5_document-2026.10.15.1.tar.gz", hash = "sha256:4775b2013c744a412c18ce9b40969deeb6b2e7df514f8c7d5f374673a9ba4922", size = 35806, upload-time = "2026-10-15T17:09:59.942Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/26/6a/c2100e3803524bf4bd2ceeccff71ca335ec6a42acaa05a657b4cd109767e/json5_document-2026.12.11.tar.gz", hash = "sha256:6c329afe101c08674584c94d74c1c75fc91bd1e8e7bcbaadcf061df1bdfbed56", size = 70422, upload-time = "2026-12-11T14:46:04.026Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/52/55/184c9140ff95aa0e4a065d85266db9098427efe174979fb108e7af3cb8a9/json5_document-2026.10.15.1-py3-none-any.whl", hash = "sha256:24168c7fbe44c4bc55f940c756299f8fa622f4f25d96d54c3ee748aad407bbda", size = 10325, upload-time = "2026-10-15T17:09:58.757Z" },
+    { url = "https://files.pythonhosted.org/packages/63/3e/f41184f60a3cb4a3c96687cf35e23f063dfbd0d193048ee87a3974bdb18a/json5_document-2026.12.11-py3-none-any.whl", hash = "sha256:60b36e8570cdd8a24fc1f61c4706333d49083cc8b26f656b2cf632961902da35", size = 10540, upload-time = "2026-12-11T14:46:03.04Z" },
 ]
 
 [[package]]
