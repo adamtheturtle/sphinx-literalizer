@@ -35,7 +35,7 @@ dynamic = [
 dependencies = [
     "beartype==0.23.1",
     "docutils",
-    "literalizer==2026.11.25.2",
+    "literalizer==2026.12.12",
     "sphinx>=7.0",
     "typing-extensions",
 ]

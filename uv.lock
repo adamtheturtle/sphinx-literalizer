@@ -1086,7 +1086,7 @@ wheels = [
 
 [[package]]
 name = "literalizer"
-version = "2026.11.25.2"
+version = "2026.12.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
@@ -1096,11 +1096,10 @@ dependencies = [
     { name = "ruamel-yaml" },
     { name = "ruamel-yaml-clib", marker = "platform_python_implementation == 'CPython' and sys_platform != 'emscripten'" },
     { name = "tomlkit" },
-    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/99/fd/2bd9b0a3dabdf93af69120e9c162e76108ae5ce5ef9b610585d1779e461c/literalizer-2026.11.25.2.tar.gz", hash = "sha256:19c3401a05f5216940cabe8e4c928d727226a3d8c9bf04c091302498ae1425ae", size = 16041241, upload-time = "2026-11-25T17:16:31.605Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/48/ab/f4a682580a7d136f222185f99b351e87d223c24cd45661d255c2943b42c3/literalizer-2026.12.12.tar.gz", hash = "sha256:fd8e7ea99d51ec84c6bbb32902af6e6be8ed10d12c425feafe8811efc70c1ccf", size = 16094512, upload-time = "2026-12-12T21:23:59.03Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/48/df0ae48ce71753bce084feb5182f3941beb9f72e6fbda95f06b426cfd371/literalizer-2026.11.25.2-py3-none-any.whl", hash = "sha256:dc84ef6bd28ab28106529cd287ef81b12969fb60bf5f285422266ee9617c1b52", size = 1147943, upload-time = "2026-11-25T17:16:29.793Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/c3/9362936b541039599d1b3e99d3284f63125c6a2c9320e2e23c76ad951f0d/literalizer-2026.12.12-py3-none-any.whl", hash = "sha256:9962809c94ff9a3f3025787275199275a07faf7f27b01f7bcb04e39ae7b4403a", size = 1155672, upload-time = "2026-12-12T21:23:56.877Z" },
 ]
 
 [[package]]
@@ -2524,7 +2523,7 @@ release = [
 requires-dist = [
     { name = "beartype", specifier = "==0.23.1" },
     { name = "docutils" },
-    { name = "literalizer", specifier = "==2026.11.25.2" },
+    { name = "literalizer", specifier = "==2026.12.12" },
     { name = "sphinx", specifier = ">=7.0" },
     { name = "typing-extensions" },
 ]
