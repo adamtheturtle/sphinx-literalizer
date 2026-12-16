@@ -73,6 +73,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-beartype==0.3.0",
     "pytest-cov==7.1.0",
+    "pytest-fail-on-skip==2026.12.16",
     "pytest-xdist==3.9.0",
     "ruff==0.17.7",
     "shellcheck-py==0.11.0.1",
@@ -476,6 +477,12 @@ addopts = [ "-n", "auto" ]
 beartype_packages = [ "sphinx_literalizer" ]
 beartype_test_fixtures = true
 beartype_tests = true
+fail_on_skip = [
+    "integration",
+    "tests/test_preamble_groups.py",
+    "tests/test_record_strategies.py",
+    "tests/test_reference_groups.py",
+]
 log_cli = true
 xfail_strict = true
 
