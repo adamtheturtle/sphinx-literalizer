@@ -477,12 +477,7 @@ addopts = [ "-n", "auto" ]
 beartype_packages = [ "sphinx_literalizer" ]
 beartype_test_fixtures = true
 beartype_tests = true
-fail_on_skip = [
-    "integration",
-    "tests/test_preamble_groups.py",
-    "tests/test_record_strategies.py",
-    "tests/test_reference_groups.py",
-]
+fail_on_skip = [ "." ]
 log_cli = true
 xfail_strict = true
 
