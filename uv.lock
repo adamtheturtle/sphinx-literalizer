@@ -1933,14 +1933,14 @@ wheels = [
 
 [[package]]
 name = "pytest-fail-on-skip"
-version = "2026.12.16"
+version = "2026.12.16.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/01/c7fefba4bc107da796bb3e0b2b0b3ff08db07aa605981b134b09f42b05fb/pytest_fail_on_skip-2026.12.16.tar.gz", hash = "sha256:36c8a4fb3c45c9c708f5ac56265156b2cc3c077ee407e71f5c8240ca661154bd", size = 16027, upload-time = "2026-12-16T03:59:39.168Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/e0/7c14edf0fd6306442614b45759a306353d4dcc1cc7bed4f3b6b7e880a6b6/pytest_fail_on_skip-2026.12.16.1.tar.gz", hash = "sha256:833013c940203fe20da3968bbc0cbac64e584648b6868aa66c5d159aec88ecc7", size = 15882, upload-time = "2026-12-16T20:10:03.683Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/78/43/1d8c4079435461b948f356f540c917ed634997cfddc8c254d85e99b0f70d/pytest_fail_on_skip-2026.12.16-py3-none-any.whl", hash = "sha256:f2fd377b6043a03fa3ea9934143eb3e20394dfbb444144cd70a5b149e5ff6c46", size = 5272, upload-time = "2026-12-16T03:59:37.985Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/05/1259177d22490ea63a8285ae59c4b13ce6d6bca5d24c9ec7d3eedfbbc3dc/pytest_fail_on_skip-2026.12.16.1-py3-none-any.whl", hash = "sha256:cc5977af94a20e8413b557b89e2099c3c4791deed715cad2ee86318d217dfa8b", size = 5101, upload-time = "2026-12-16T20:10:02.477Z" },
 ]
 
 [[package]]
@@ -2560,7 +2560,7 @@ dev = [
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-beartype", specifier = "==0.3.0" },
     { name = "pytest-cov", specifier = "==7.1.0" },
-    { name = "pytest-fail-on-skip", specifier = "==2026.12.16" },
+    { name = "pytest-fail-on-skip", specifier = "==2026.12.16.1" },
     { name = "pytest-xdist", specifier = "==3.9.0" },
     { name = "ruff", specifier = "==0.17.7" },
     { name = "shellcheck-py", specifier = "==0.11.0.1" },
