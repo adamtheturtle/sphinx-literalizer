@@ -221,7 +221,7 @@ Directive options
    See :doc:`heterogeneous-strategies`.
 
 ``:record-null-substitutions:`` (optional)
-   A JSON object mapping record field names to values that replace source ``null`` values in those fields.
+   A JSON object that maps the names of record fields to values that replace source ``null`` values in those fields.
    The substitutions are language-neutral JSON values and participate in normal type inference.
    For example, use a canonical task fixture with C++14 sentinel values::
 
