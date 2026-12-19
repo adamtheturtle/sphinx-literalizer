@@ -7,8 +7,8 @@ from typing import ClassVar, override
 from beartype import beartype
 from docutils import nodes
 from docutils.parsers.rst import directives
-from literalizer import IdentifierCase, Language, ValueInput
 from sphinx.util.docutils import SphinxDirective
+lazy from literalizer import IdentifierCase, Language, ValueInput
 
 from ._support import _DirectiveError, _OptionValidator
 

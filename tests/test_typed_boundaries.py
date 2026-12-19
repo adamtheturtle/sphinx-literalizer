@@ -1,15 +1,15 @@
 """Check how malformed inputs are rejected at extension boundaries."""
 
-from collections.abc import Callable
-from pathlib import Path
 from textwrap import dedent
 from typing import ClassVar
+lazy from collections.abc import Callable
+lazy from pathlib import Path
 
 import pytest
 from docutils.parsers.rst import directives
 from sphinx.config import Config
 from sphinx.errors import ExtensionError
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 from sphinx_literalizer import LiteralizerDirective
 from sphinx_literalizer._support import config_mapping, config_registrar

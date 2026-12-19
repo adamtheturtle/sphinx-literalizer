@@ -449,7 +449,7 @@ hooks = [
     id = "format-dedent",
     name = "Format multiline strings with dedent",
     # Install only the formatter so this hook can run without building the project.
-    entry = "uv run --locked --isolated --python 3.14 --only-group format-dedent format-dedent --add-dedent --write --keyword-argument --line-length 79",
+    entry = "uv run --locked --isolated --python 3.15 --only-group format-dedent format-dedent --add-dedent --write --keyword-argument --line-length 79",
     language = "python",
     additional_dependencies = ["uv==0.14.0"],
     types = ["python"],

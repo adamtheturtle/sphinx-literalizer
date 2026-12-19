@@ -2,13 +2,13 @@
 
 import enum
 import json
-import re
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import cache
 from typing import Literal, Protocol, TypeGuard, runtime_checkable
+lazy import re
 
 from beartype import beartype
 from beartype.door import TypeHint
@@ -25,11 +25,11 @@ from literalizer.exceptions import (
     ParseError,
 )
 from literalizer.languages import BuiltinLanguage
-from sphinx.application import Sphinx
-from sphinx.config import Config
-from sphinx.environment import BuildEnvironment
 from sphinx.errors import ConfigError, ExtensionError
 from typing_extensions import TypedDict
+lazy from sphinx.application import Sphinx
+lazy from sphinx.config import Config
+lazy from sphinx.environment import BuildEnvironment
 
 __all__ = (
     "LANGUAGE_IDS",

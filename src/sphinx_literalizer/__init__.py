@@ -7,8 +7,8 @@ files and render combined native language code blocks.
 from importlib.metadata import version
 
 from beartype import beartype
-from sphinx.application import Sphinx
-from sphinx.util.typing import ExtensionMetadata
+lazy from sphinx.application import Sphinx
+lazy from sphinx.util.typing import ExtensionMetadata
 
 from ._callable_descriptions import register_callable_filter
 from ._directives import LiteralizerCallDirective, LiteralizerDirective

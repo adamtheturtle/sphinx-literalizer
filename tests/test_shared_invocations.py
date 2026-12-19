@@ -3,12 +3,12 @@ backends.
 """
 
 import json
-from collections.abc import Callable
-from pathlib import Path
+lazy from collections.abc import Callable
+lazy from pathlib import Path
 
 import pytest
 from docutils import nodes
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 _RECIPE: dict[str, object] = {
     "default": {

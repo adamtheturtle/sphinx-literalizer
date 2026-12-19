@@ -1,12 +1,12 @@
 """Basic literalizer-call integration tests."""
 
 import json
-from collections.abc import Callable
 from pathlib import Path
 from textwrap import dedent
+lazy from collections.abc import Callable
 
 from docutils import nodes
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 
 def test_literalizer_call_basic_python(

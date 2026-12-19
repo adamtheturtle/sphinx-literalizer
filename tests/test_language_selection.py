@@ -2,14 +2,14 @@
 
 import subprocess
 import sys
-from collections.abc import Callable
-from pathlib import Path
 from textwrap import dedent
+lazy from collections.abc import Callable
+lazy from pathlib import Path
 
 import pytest
 from literalizer.languages import BuiltinLanguage
 from sphinx.errors import ConfigError
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 from sphinx_literalizer import LiteralizerDirective
 from sphinx_literalizer._support import LANGUAGE_IDS

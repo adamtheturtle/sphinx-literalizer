@@ -5,11 +5,11 @@ Python coverage suite, which exercises the shared document builder.
 """
 
 import subprocess
-from collections.abc import Callable
-from pathlib import Path
+lazy from collections.abc import Callable
+lazy from pathlib import Path
 
 import pytest
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 from tests.native_invocation_support import (
     NATIVE_RECIPE,

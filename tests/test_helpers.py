@@ -1,10 +1,10 @@
 """Shared helpers for extension integration tests."""
 
 import shutil
-from pathlib import Path
+lazy from pathlib import Path
 
-from sphinx.testing.util import SphinxTestApp
 from sphinx.util.console import strip_colors
+lazy from sphinx.testing.util import SphinxTestApp
 
 
 def assert_directive_error(

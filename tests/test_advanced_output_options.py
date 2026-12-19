@@ -1,12 +1,12 @@
 """Advanced output-option integration tests."""
 
 import json
-from collections.abc import Callable, Mapping
-from pathlib import Path
 from textwrap import dedent
+lazy from collections.abc import Callable, Mapping
+lazy from pathlib import Path
 
 from docutils import nodes
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 from tests.test_helpers import assert_directive_error
 
