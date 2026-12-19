@@ -177,7 +177,7 @@ def _field_enum_members(
     return ()
 
 
-# Docutils option validators have no reference to the Sphinx application.
+# Docutils option checks have no reference to the Sphinx application.
 # Keep the current selection local to the build and key every cache by it.
 _selection: ContextVar[tuple[LanguageCls, ...]] = ContextVar(
     "literalizer_languages", default=()
@@ -195,7 +195,10 @@ def configure_languages(
         raise ConfigError(msg)
     selected: list[LanguageCls] = []
     for name in names:
-        backend: object = getattr(languages, name, None)
+        # A dynamic lookup invokes the registry's lazy module exports.
+        backend: object = getattr(  # pylint: disable=bad-builtin
+            languages, name, None
+        )
         if not isinstance(backend, LanguageCls):
             msg = f"Unknown literalizer language class: {name!r}"
             raise ConfigError(msg)
