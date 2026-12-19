@@ -872,12 +872,14 @@ Configuration
 
 ``literalizer_languages``
    By default all languages are available and the extension loads backends as needed.
-   To restrict directives to a subset, list their ``:language:`` keys or class names from ``literalizer.languages``.
+   To restrict directives to a subset, use ``BuiltinLanguage`` members.
    For example, to allow only Python and C++::
 
-      literalizer_languages = ["python", "cpp"]
+      from literalizer.languages import BuiltinLanguage
 
-   The equivalent class names are ``Python`` and ``Cpp``.
+      literalizer_languages = [BuiltinLanguage.PYTHON, BuiltinLanguage.CPP]
+
+   Existing directive keys (``python``, ``cpp``) and class names (``Python``, ``Cpp``) also work.
    An explicit list also loads these backends before parallel readers start.
 
 ``literalizer_language_defaults``

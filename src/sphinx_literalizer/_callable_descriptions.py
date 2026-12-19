@@ -37,7 +37,7 @@ def _describe(
     policies.
     """
     languages = _registry()
-    if language not in languages.names:
+    if language not in languages.ids:
         msg = f"Unknown callable description language: {language!r}"
         raise ConfigError(msg)
     presentation = {

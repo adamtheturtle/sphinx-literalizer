@@ -1085,7 +1085,7 @@ wheels = [
 
 [[package]]
 name = "literalizer"
-version = "2026.12.19"
+version = "2026.12.19.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
@@ -1097,9 +1097,9 @@ dependencies = [
     { name = "tomlkit" },
     { name = "unopt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b2/2e/523ee363c1bb5fb0cd4fffd2ba0e3ff7af48bbbe397e1bf0db19cb2bb111/literalizer-2026.12.19.tar.gz", hash = "sha256:8dc375a2bebf5e473f4fd955147182b638a89ef6bd2e90f97d22bda04b349e01", size = 16099050, upload-time = "2026-12-19T02:12:31.887Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c8/a7/6c0b0a3cbe8576c6ae11d63fd20e23bdb7dd4ad8f792bb1eccafcecdd2a9/literalizer-2026.12.19.1.tar.gz", hash = "sha256:799aa59d53195ba96d90a1bc85aac8f37274ef12f4ec80d4ae9db0e86ecf9f67", size = 16058519, upload-time = "2026-12-19T10:54:48.974Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/8d/5d06dc21eb31dfda623127c074cbddd8fe083b4e1b8d76c5fbbb9c396a76/literalizer-2026.12.19-py3-none-any.whl", hash = "sha256:4eef637e13cf6940081b963a392db22c6220d27934f58c66fcc266faab8025ff", size = 1156529, upload-time = "2026-12-19T02:12:29.226Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/8d/a9ead11540c8495ed81303e3056c5e9fa2c81688cd8a33ea5c3dbf68cbd5/literalizer-2026.12.19.1-py3-none-any.whl", hash = "sha256:e8bf07a965e79c5f539ee860e8b79ce96bf4e7245b0316e6fd3564b7e4dc1dfa", size = 1157738, upload-time = "2026-12-19T10:54:47.348Z" },
 ]
 
 [[package]]
@@ -2523,7 +2523,7 @@ release = [
 requires-dist = [
     { name = "beartype", specifier = "==0.23.1" },
     { name = "docutils" },
-    { name = "literalizer", specifier = "==2026.12.19" },
+    { name = "literalizer", specifier = "==2026.12.19.1" },
     { name = "sphinx", specifier = ">=7.0" },
     { name = "typing-extensions" },
 ]

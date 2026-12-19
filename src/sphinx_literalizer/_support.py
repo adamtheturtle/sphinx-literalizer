@@ -18,13 +18,13 @@ from literalizer import (
     IdentifierCase,
     InputFormat,
     LanguageCls,
-    languages,
 )
 from literalizer.exceptions import (
     LiteralizerError,
     ParameterCountMismatchError,
     ParseError,
 )
+from literalizer.languages import BuiltinLanguage
 from sphinx.application import Sphinx
 from sphinx.config import Config
 from sphinx.environment import BuildEnvironment
@@ -32,7 +32,7 @@ from sphinx.errors import ConfigError, ExtensionError
 from typing_extensions import TypedDict
 
 __all__ = (
-    "LANGUAGE_EXPORTS",
+    "LANGUAGE_IDS",
     "_AUTO_STRATEGY",
     "_COMMON_OPTIONS",
     "_DEFAULT_HETEROGENEOUS_STRATEGY_PRECEDENCE",
@@ -168,44 +168,45 @@ def _field_enum_members(
     return ()
 
 
-# Most directive keys are lower-case class names. Check these exceptions
-# against the complete upstream registry in the test suite.
+# Directive keys follow the Pygments spelling where it differs from the ID.
 _LANGUAGE_KEYS = {
+    BuiltinLanguage.COMMON_LISP: "common-lisp",
+    BuiltinLanguage.JSONC: "json",
+    BuiltinLanguage.OBJECTIVE_C: "objective-c",
+    BuiltinLanguage.VB: "vb.net",
+}
+LANGUAGE_IDS = {
+    _LANGUAGE_KEYS.get(backend, backend.language_id): backend
+    for backend in BuiltinLanguage
+}
+_CLASS_KEYS = {
     "CommonLisp": "common-lisp",
     "Jsonc": "json",
     "ObjectiveC": "objective-c",
     "VisualBasic": "vb.net",
 }
-LANGUAGE_EXPORTS = {
-    _LANGUAGE_KEYS.get(name, name.lower()): name
-    for name in languages.__all__
-    if name != "ALL_LANGUAGES"
-}
 
 
-@cache
-def _backend(name: str, /) -> LanguageCls:
-    """Resolve a lazy export only when its language is requested."""
-    backend: object = getattr(languages, name, None)  # pylint: disable=bad-builtin
-    if not isinstance(backend, LanguageCls):
-        msg = f"Unknown literalizer language class: {name!r}"
-        raise ConfigError(msg)
-    return backend
+def _is_language_list(
+    value: object, /
+) -> TypeGuard[list[str | BuiltinLanguage]]:
+    """Accept backend selectors and existing configuration strings."""
+    return TypeHint(hint=list[str | BuiltinLanguage]).is_bearable(obj=value)
 
 
 class _Registry:
     """Directive keys, loaded classes and format choices for one build."""
 
-    def __init__(self, *, names: dict[str, str]) -> None:
+    def __init__(self, *, ids: dict[str, BuiltinLanguage]) -> None:
         """Start with the available names and no loaded backends."""
-        self.names = names
+        self.ids = ids
         self.loaded: dict[str, LanguageCls] = {}
         self.choices: dict[str, set[str]] = {}
 
     def load(self, key: str, /) -> LanguageCls:
         """Load the backend and record its available option values."""
         if key not in self.loaded:
-            backend = _backend(self.names[key])
+            backend = self.ids[key].load()
             self.loaded[key] = backend
             for option, members in _formats_for(backend).items():
                 self.choices.setdefault(option, set()).update(members)
@@ -222,7 +223,7 @@ class _Registry:
         if value not in values:
             # Format options can precede :language:. Preserve the full
             # choice list on errors and check support by language later.
-            for key in self.names:
+            for key in self.ids:
                 _ = self.load(key)
                 if value in values:
                     break
@@ -239,16 +240,25 @@ def configure_languages(
 ) -> None:
     """Select the requested backends for this build."""
     names: object = app.config["literalizer_languages"]
-    if not _is_string_list(names):
-        msg = "literalizer_languages must be a list of language names."
+    if not _is_language_list(names):
+        msg = "literalizer_languages must be a list of language selectors."
         raise ConfigError(msg)
-    selected: dict[str, str] = {}
+    selected: dict[str, BuiltinLanguage] = {}
     for name in names:
-        backend = _backend(LANGUAGE_EXPORTS.get(name, name))
-        key = _LANGUAGE_KEYS.get(backend.__name__, backend.__name__.lower())
-        selected[key] = backend.__name__
+        if isinstance(name, BuiltinLanguage):
+            key = _LANGUAGE_KEYS.get(name, name.language_id)
+        else:
+            key = _CLASS_KEYS.get(name, name.lower())
+            if key not in LANGUAGE_IDS or name not in {
+                key,
+                LANGUAGE_IDS[key].load().__name__,
+            }:
+                msg = f"Unknown literalizer language class: {name!r}"
+                raise ConfigError(msg)
+        selected[key] = LANGUAGE_IDS[key]
+        _ = selected[key].load()
     token = _selection.set(
-        _Registry(names=selected if len(selected) > 0 else LANGUAGE_EXPORTS)
+        _Registry(ids=selected if len(selected) > 0 else LANGUAGE_IDS)
     )
 
     def restore(_app: Sphinx, _exception: Exception | None, /) -> None:
@@ -265,7 +275,7 @@ def _registry() -> _Registry:
     registry = _selection.get(None)
     if registry is None:
         # Standalone Docutils callers have no Sphinx build context.
-        registry = _Registry(names=LANGUAGE_EXPORTS)
+        registry = _Registry(ids=LANGUAGE_IDS)
         _ = _selection.set(registry)
     return registry
 
@@ -275,7 +285,7 @@ def _validate_language(argument: str, /) -> str:
     options.
     """
     registry = _registry()
-    key = directives.choice(argument=argument, values=tuple(registry.names))
+    key = directives.choice(argument=argument, values=tuple(registry.ids))
     _ = registry.load(key)
     return key
 
