@@ -31,11 +31,11 @@ from ._support import (
     _COMMON_OPTIONS,
     _common_option_args,
     _DirectiveError,
-    _language_types,
     _LiteralizerCallOptions,
     _LiteralizerOptions,
     _OptionValidator,
     _parse_record_null_substitutions,
+    _registry,
     _substitute_placeholder,
     optional_option,
     typed_option,
@@ -179,7 +179,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
         data_path = _input_path(env=self.env, filename=self.arguments[0])
 
         language_name = options.language
-        language_cls = _language_types()[language_name]
+        language_cls = _registry().load(language_name)
 
         pre_indent_level = options.pre_indent_level
         include_delimiters = options.include_delimiters
@@ -547,7 +547,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         data_path = _input_path(env=self.env, filename=self.arguments[0])
 
         language_name = options.language
-        language_cls = _language_types()[language_name]
+        language_cls = _registry().load(language_name)
 
         pre_indent_level = options.pre_indent_level
         include_preamble = options.include_preamble

@@ -32,6 +32,7 @@ from sphinx.errors import ConfigError, ExtensionError
 from typing_extensions import TypedDict
 
 __all__ = (
+    "LANGUAGE_EXPORTS",
     "_AUTO_STRATEGY",
     "_COMMON_OPTIONS",
     "_DEFAULT_HETEROGENEOUS_STRATEGY_PRECEDENCE",
@@ -46,18 +47,17 @@ __all__ = (
     "_LiteralizerOptions",
     "_OptionValidator",
     "_QualifiedImports",
-    "_all_formats",
     "_common_option_args",
     "_enum_member",
     "_is_string_list",
     "_is_string_object_dict",
-    "_language_types",
     "_literalize_errors_as_directive_errors",
     "_lookup_format",
     "_make_format_validator",
     "_optional_modifiers",
     "_parse_record_null_substitutions",
     "_parse_record_shape_names",
+    "_registry",
     "_substitute_placeholder",
 )
 
@@ -141,15 +141,6 @@ def _is_string_list(value: object, /) -> TypeGuard[list[str]]:
 
 
 @beartype
-def _language_name(*, lang_cls: LanguageCls) -> str:
-    """Return the directive language key for a language class."""
-    pygments_name = lang_cls.pygments_name
-    if pygments_name is None or pygments_name == "text":
-        return lang_cls.__name__.lower()
-    return pygments_name
-
-
-@beartype
 def _language_owned_enum_members(
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
@@ -171,17 +162,75 @@ def _field_enum_members(
     *, lang_cls: LanguageCls, name: str
 ) -> tuple[enum.Enum, ...]:
     """Read an optional enum option from its constructor field default."""
-    for field in lang_cls.__dataclass_fields__.values():
-        if field.name == name and isinstance(field.default, enum.Enum):
-            return tuple(type(field.default))
+    for item in lang_cls.__dataclass_fields__.values():
+        if item.name == name and isinstance(item.default, enum.Enum):
+            return tuple(type(item.default))
     return ()
 
 
+# Most directive keys are lower-case class names. Check these exceptions
+# against the complete upstream registry in the test suite.
+_LANGUAGE_KEYS = {
+    "CommonLisp": "common-lisp",
+    "Jsonc": "json",
+    "ObjectiveC": "objective-c",
+    "VisualBasic": "vb.net",
+}
+LANGUAGE_EXPORTS = {
+    _LANGUAGE_KEYS.get(name, name.lower()): name
+    for name in languages.__all__
+    if name != "ALL_LANGUAGES"
+}
+
+
+@cache
+def _backend(name: str, /) -> LanguageCls:
+    """Resolve a lazy export only when its language is requested."""
+    backend: object = getattr(languages, name, None)  # pylint: disable=bad-builtin
+    if not isinstance(backend, LanguageCls):
+        msg = f"Unknown literalizer language class: {name!r}"
+        raise ConfigError(msg)
+    return backend
+
+
+class _Registry:
+    """Directive keys, loaded classes and format choices for one build."""
+
+    def __init__(self, *, names: dict[str, str]) -> None:
+        """Start with the available names and no loaded backends."""
+        self.names = names
+        self.loaded: dict[str, LanguageCls] = {}
+        self.choices: dict[str, set[str]] = {}
+
+    def load(self, key: str, /) -> LanguageCls:
+        """Load the backend and record its available option values."""
+        if key not in self.loaded:
+            backend = _backend(self.names[key])
+            self.loaded[key] = backend
+            for option, members in _formats_for(backend).items():
+                self.choices.setdefault(option, set()).update(members)
+        return self.loaded[key]
+
+    def values_for(
+        self, option: str, argument: str | None, /
+    ) -> tuple[str, ...]:
+        """Return known choices, expanding the registry for
+        diagnostics.
+        """
+        values = self.choices.setdefault(option, set())
+        value = "" if argument is None else argument.lower().strip()
+        if value not in values:
+            # Format options can precede :language:. Preserve the full
+            # choice list on errors and check support by language later.
+            for key in self.names:
+                _ = self.load(key)
+                if value in values:
+                    break
+        return tuple(sorted(values))
+
+
 # Docutils option checks have no reference to the Sphinx application.
-# Keep the current selection local to the build and key every cache by it.
-_selection: ContextVar[tuple[LanguageCls, ...]] = ContextVar(
-    "literalizer_languages", default=()
-)
+_selection: ContextVar[_Registry] = ContextVar("literalizer_languages")
 
 
 @beartype
@@ -191,19 +240,16 @@ def configure_languages(
     """Select the requested backends for this build."""
     names: object = app.config["literalizer_languages"]
     if not _is_string_list(names):
-        msg = "literalizer_languages must be a list of language class names."
+        msg = "literalizer_languages must be a list of language names."
         raise ConfigError(msg)
-    selected: list[LanguageCls] = []
+    selected: dict[str, str] = {}
     for name in names:
-        # A dynamic lookup invokes the registry's lazy module exports.
-        backend: object = getattr(  # pylint: disable=bad-builtin
-            languages, name, None
-        )
-        if not isinstance(backend, LanguageCls):
-            msg = f"Unknown literalizer language class: {name!r}"
-            raise ConfigError(msg)
-        selected.append(backend)
-    token = _selection.set(tuple(selected))
+        backend = _backend(LANGUAGE_EXPORTS.get(name, name))
+        key = _LANGUAGE_KEYS.get(backend.__name__, backend.__name__.lower())
+        selected[key] = backend.__name__
+    token = _selection.set(
+        _Registry(names=selected if len(selected) > 0 else LANGUAGE_EXPORTS)
+    )
 
     def restore(_app: Sphinx, _exception: Exception | None, /) -> None:
         """Restore the enclosing selection after a nested build."""
@@ -214,20 +260,24 @@ def configure_languages(
 
 
 @beartype
-def _language_types() -> dict[str, LanguageCls]:
-    """Map directive language keys to their language classes."""
-    return _types_for(_selection.get())
+def _registry() -> _Registry:
+    """Return the registry for the current build."""
+    registry = _selection.get(None)
+    if registry is None:
+        # Standalone Docutils callers have no Sphinx build context.
+        registry = _Registry(names=LANGUAGE_EXPORTS)
+        _ = _selection.set(registry)
+    return registry
 
 
-@cache
-def _types_for(selected: tuple[LanguageCls, ...], /) -> dict[str, LanguageCls]:
-    """Load the complete registry only for unrestricted builds."""
-    return {
-        _language_name(lang_cls=lang_cls): lang_cls
-        for lang_cls in (
-            selected if len(selected) > 0 else languages.ALL_LANGUAGES
-        )
-    }
+def _validate_language(argument: str, /) -> str:
+    """Load the requested language before validating its format
+    options.
+    """
+    registry = _registry()
+    key = directives.choice(argument=argument, values=tuple(registry.names))
+    _ = registry.load(key)
+    return key
 
 
 # Map from directive option name to a typed lambda getter for the enum class.
@@ -295,45 +345,12 @@ _COLLECTION_LAYOUT_VALUES: tuple[str, ...] = tuple(
 )
 
 
-@beartype
-def _all_formats() -> dict[str, dict[str, dict[str, enum.Enum]]]:
-    """Return formats for this build."""
-    return _formats_for(_selection.get())
-
-
 @cache
-def _formats_for(
-    selected: tuple[LanguageCls, ...], /
-) -> dict[str, dict[str, dict[str, enum.Enum]]]:
-    """Build format lookup dicts for all format options."""
+def _formats_for(backend: LanguageCls, /) -> dict[str, dict[str, enum.Enum]]:
+    """Build format tables for one backend."""
     return {
-        option_name: {
-            lang_name: {
-                member.name.lower(): member for member in getter(lang_cls)
-            }
-            for lang_name, lang_cls in _types_for(selected).items()
-        }
-        for option_name, getter in _FORMAT_OPTION_GETTERS.items()
-    }
-
-
-@beartype
-@cache
-def _all_format_values(
-    selected: tuple[LanguageCls, ...], /
-) -> dict[str, tuple[str, ...]]:
-    """Build sorted unique value tuples for all format options."""
-    return {
-        option_name: tuple(
-            sorted(
-                {
-                    value
-                    for language_formats in formats.values()
-                    for value in language_formats
-                }
-            )
-        )
-        for option_name, formats in _formats_for(selected).items()
+        option: {member.name.lower(): member for member in getter(backend)}
+        for option, getter in _FORMAT_OPTION_GETTERS.items()
     }
 
 
@@ -343,11 +360,11 @@ def _lookup_format(
     language_name: str,
     directive_name: str,
     format_value: str,
-    formats: dict[str, dict[str, enum.Enum]],
 ) -> enum.Enum:
     """Look up a format enum member by language and value."""
     try:
-        return formats[language_name][format_value]
+        backend = _registry().load(language_name)
+        return _formats_for(backend)[directive_name][format_value]
     except KeyError:
         msg = (
             f"Language '{language_name}' does not support "
@@ -496,7 +513,7 @@ def _make_format_validator(
         """Validate that *x* is a known value for this format option."""
         return directives.choice(
             argument=x,
-            values=_all_format_values(_selection.get())[option_name],
+            values=_registry().values_for(option_name, x),
         )
 
     return validator
@@ -526,11 +543,13 @@ _DEFAULT_HETEROGENEOUS_STRATEGY_PRECEDENCE: tuple[str, ...] = (
 @beartype
 def _heterogeneous_strategy_validator(x: str, /) -> str:
     """Validate ``:heterogeneous-strategy:``, also accepting ``auto``."""
+    if x.lower().strip() == _AUTO_STRATEGY:
+        return _AUTO_STRATEGY
     return directives.choice(
         argument=x,
         values=(
             _AUTO_STRATEGY,
-            *_all_format_values(_selection.get())["heterogeneous-strategy"],
+            *_registry().values_for("heterogeneous-strategy", x),
         ),
     )
 
@@ -588,10 +607,7 @@ _EMITTER_OPTIONS: dict[str, _OptionValidator] = {
 _COMMON_OPTIONS: dict[str, _OptionValidator] = {
     **_EMITTER_OPTIONS,
     "initial-column": directives.nonnegative_int,
-    "language": lambda x, /: directives.choice(
-        argument=x,
-        values=tuple(_language_types()),
-    ),
+    "language": _validate_language,
     "input-format": lambda x, /: directives.choice(
         argument=x,
         values=("json", "json5", "yaml", "toml"),
