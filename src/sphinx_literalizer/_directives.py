@@ -23,6 +23,7 @@ from literalizer import (
 from literalizer.exceptions import (
     ParameterCountMismatchError,
 )
+from sphinx.environment import BuildEnvironment
 
 from ._base import _BaseLiteralizerDirective
 from ._group import _CURRENT_REFERENCES, _GeneratedFragment
@@ -39,6 +40,19 @@ from ._support import (
     optional_option,
     typed_option,
 )
+
+
+@beartype
+def _input_path(*, env: BuildEnvironment, filename: str) -> Path:
+    """Resolve a shared input once while reading the current document."""
+    key = f"sphinx_literalizer.input_path:{filename}"
+    if key in env.temp_data:
+        existing: object = env.temp_data[key]
+        return typed_option(existing, expected_type=Path)
+    path = (Path(env.srcdir) / filename).resolve()
+    env.note_dependency(filename=str(object=path))
+    env.temp_data[key] = path
+    return path
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -162,10 +176,7 @@ class LiteralizerDirective(_BaseLiteralizerDirective):
     def _run(self) -> list[nodes.Node]:
         """Read the data file and produce a literal block."""
         options = self._parse_options()
-        env = self.env
-        data_path = (Path(env.srcdir) / self.arguments[0]).resolve()
-
-        env.note_dependency(filename=str(object=data_path))
+        data_path = _input_path(env=self.env, filename=self.arguments[0])
 
         language_name = options.language
         language_cls = _language_types()[language_name]
@@ -446,9 +457,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         zip_file_value = options.zip_file
         if zip_file_value is None:
             return _ZipSource(text=None, input_format=None)
-        env = self.env
-        zip_path = (Path(env.srcdir) / zip_file_value).resolve()
-        env.note_dependency(filename=str(object=zip_path))
+        zip_path = _input_path(env=self.env, filename=zip_file_value)
         zip_input_format = self._resolve_format(
             data_path=zip_path,
             explicit=options.zip_input_format,
@@ -474,9 +483,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
         comment_file_value = options.comment_file
         if comment_file_value is None:
             return None
-        env = self.env
-        comment_path = (Path(env.srcdir) / comment_file_value).resolve()
-        env.note_dependency(filename=str(object=comment_path))
+        comment_path = _input_path(env=self.env, filename=comment_file_value)
         return comment_path.read_text(encoding="utf-8").splitlines()
 
     def _parse_options(self) -> _LiteralizerCallOptions:
@@ -537,10 +544,7 @@ class LiteralizerCallDirective(_BaseLiteralizerDirective):
     def _run(self) -> list[nodes.Node]:
         """Read the data file and produce function call expressions."""
         options = self._parse_options()
-        env = self.env
-        data_path = (Path(env.srcdir) / self.arguments[0]).resolve()
-
-        env.note_dependency(filename=str(object=data_path))
+        data_path = _input_path(env=self.env, filename=self.arguments[0])
 
         language_name = options.language
         language_cls = _language_types()[language_name]
