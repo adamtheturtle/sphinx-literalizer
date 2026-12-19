@@ -7,12 +7,12 @@ from pathlib import Path
 from textwrap import dedent
 
 import pytest
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import BuiltinLanguage
 from sphinx.errors import ConfigError
 from sphinx.testing.util import SphinxTestApp
 
 from sphinx_literalizer import LiteralizerDirective
-from sphinx_literalizer._support import LANGUAGE_EXPORTS
+from sphinx_literalizer._support import LANGUAGE_IDS
 
 
 @pytest.mark.parametrize(
@@ -43,10 +43,12 @@ def test_invalid_selection(
         app.build()
 
 
-@pytest.mark.parametrize(argnames="name", argvalues=["Python", "python"])
+@pytest.mark.parametrize(
+    argnames="name", argvalues=["Python", "python", BuiltinLanguage.PYTHON]
+)
 def test_selected_languages(
     *,
-    name: str,
+    name: str | BuiltinLanguage,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
 ) -> None:
@@ -80,10 +82,11 @@ def test_export_keys() -> None:
             cls.__name__.lower()
             if cls.pygments_name in {None, "text"}
             else cls.pygments_name
-        ): cls.__name__
-        for cls in ALL_LANGUAGES
+        ): backend
+        for backend in BuiltinLanguage
+        for cls in [backend.load()]
     }
-    assert expected == LANGUAGE_EXPORTS
+    assert expected == LANGUAGE_IDS
 
 
 def test_lazy_imports(*, tmp_path: Path) -> None:
