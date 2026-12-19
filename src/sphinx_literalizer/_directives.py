@@ -1,14 +1,13 @@
 """Concrete Sphinx directives provided by the extension."""
 
 import re
-from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import ClassVar, override
+lazy from collections.abc import Callable
 
 from beartype import beartype
-from docutils import nodes
 from docutils.parsers.rst import directives
 from literalizer import (
     CallContext,
@@ -23,7 +22,8 @@ from literalizer import (
 from literalizer.exceptions import (
     ParameterCountMismatchError,
 )
-from sphinx.environment import BuildEnvironment
+lazy from docutils import nodes
+lazy from sphinx.environment import BuildEnvironment
 
 from ._base import _BaseLiteralizerDirective
 from ._group import _CURRENT_REFERENCES, _GeneratedFragment

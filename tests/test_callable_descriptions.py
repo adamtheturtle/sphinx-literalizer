@@ -1,11 +1,11 @@
 """Callable signatures are direct Jinja parameters in guide prose."""
 
-from collections.abc import Callable
-from pathlib import Path
+lazy from collections.abc import Callable
+lazy from pathlib import Path
 
 import pytest
 from sphinx.errors import ConfigError
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 
 def _build(

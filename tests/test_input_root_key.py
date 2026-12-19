@@ -1,8 +1,8 @@
 """Nested call-input selection through Literalizer's public API."""
 
-from collections.abc import Callable
-from pathlib import Path
 from textwrap import dedent
+lazy from collections.abc import Callable
+lazy from pathlib import Path
 
 import pytest
 from docutils import nodes
@@ -10,7 +10,7 @@ from literalizer.exceptions import (
     InputRootKeyNotFoundError,
     InputRootNotMappingError,
 )
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 from tests.test_helpers import assert_directive_error
 

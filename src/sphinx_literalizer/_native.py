@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import ClassVar, override
 
-from docutils import nodes
 from docutils.parsers.rst import directives
 from literalizer import (
     ExistingVariable,
@@ -14,6 +13,7 @@ from literalizer import (
     NewVariable,
     literalize_call,
 )
+lazy from docutils import nodes
 
 from ._base import _BaseLiteralizerDirective
 from ._group import _GeneratedFragment

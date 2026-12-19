@@ -1,12 +1,12 @@
 """Shared native invocation document and rendered-program witnesses."""
 
 import json
-from collections.abc import Callable
-from pathlib import Path
 from textwrap import dedent
+lazy from collections.abc import Callable
+lazy from pathlib import Path
 
 from docutils import nodes
-from sphinx.testing.util import SphinxTestApp
+lazy from sphinx.testing.util import SphinxTestApp
 
 _CONSTRUCTOR = {"constructor": "NativeCounter"}
 NATIVE_RECIPE = {

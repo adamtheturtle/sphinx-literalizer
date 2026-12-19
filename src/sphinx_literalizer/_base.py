@@ -1,11 +1,11 @@
 """Shared implementation for the Sphinx directives."""
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import partial
-from pathlib import Path
 from typing import ClassVar, override
+lazy from collections.abc import Callable, Mapping
+lazy from pathlib import Path
 
 from beartype import beartype
 from docutils import nodes

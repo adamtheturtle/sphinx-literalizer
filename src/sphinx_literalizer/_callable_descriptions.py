@@ -1,14 +1,14 @@
 """Insert callable descriptions from direct Jinja filter parameters."""
 
-from collections.abc import Callable
 from typing import Unpack
+lazy from collections.abc import Callable
 
 from beartype import beartype
 from literalizer import describe_callable
 from literalizer.exceptions import LiteralizerError
-from sphinx.application import Sphinx
 from sphinx.errors import ConfigError
 from typing_extensions import TypedDict
+lazy from sphinx.application import Sphinx
 
 from ._support import _registry, config_mapping
 
