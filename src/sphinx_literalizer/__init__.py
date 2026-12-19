@@ -17,6 +17,7 @@ from ._native import LiteralizerInvocationDirective
 from ._support import (
     _DEFAULT_HETEROGENEOUS_STRATEGY_PRECEDENCE,
     config_registrar,
+    configure_languages,
 )
 
 __all__ = (
@@ -31,6 +32,7 @@ __all__ = (
 @beartype
 def setup(app: Sphinx, /) -> ExtensionMetadata:
     """Register the extension with Sphinx."""
+    _ = app.connect(event="env-before-read-docs", callback=configure_languages)
     _ = app.connect(event="builder-inited", callback=register_callable_filter)
     app.add_directive(name="literalizer", cls=LiteralizerDirective)
     app.add_directive(
@@ -42,6 +44,9 @@ def setup(app: Sphinx, /) -> ExtensionMetadata:
         cls=LiteralizerCallDirective,
     )
     registrar = config_registrar(app)
+    registrar.add_config_value(
+        "literalizer_languages", [], "env", frozenset[type[object]]({list})
+    )
     registrar.add_config_value(
         "literalizer_heterogeneous_strategy_precedence",
         list(_DEFAULT_HETEROGENEOUS_STRATEGY_PRECEDENCE),
