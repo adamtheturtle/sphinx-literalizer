@@ -48,8 +48,7 @@ def _input_path(*, env: BuildEnvironment, filename: str) -> Path:
     key = f"sphinx_literalizer.input_path:{filename}"
     if key in env.temp_data:
         existing: object = env.temp_data[key]
-        if isinstance(existing, Path):
-            return existing
+        return typed_option(existing, expected_type=Path)
     path = (Path(env.srcdir) / filename).resolve()
     env.note_dependency(filename=str(object=path))
     env.temp_data[key] = path
