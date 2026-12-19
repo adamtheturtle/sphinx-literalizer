@@ -25,8 +25,8 @@ from ._support import (
     _CommonOptions,
     _DirectiveError,
     _is_string_object_dict,
-    _language_types,
     _OptionValidator,
+    _registry,
     optional_option,
 )
 
@@ -129,7 +129,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
             raise _DirectiveError(
                 message="Native invocation recipe must be a JSON object"
             )
-        language_cls = _language_types()[options.language]
+        language_cls = _registry().load(options.language)
         variable_form = _native_binding(options)
         zip_source = None
         zip_format = None

@@ -10,7 +10,7 @@ from sphinx.application import Sphinx
 from sphinx.errors import ConfigError
 from typing_extensions import TypedDict
 
-from ._support import _language_types, config_mapping
+from ._support import _registry, config_mapping
 
 
 class _CallableOptions(TypedDict, total=False, closed=True):
@@ -36,8 +36,8 @@ def _describe(
     """Render an inline signature using caller-selected naming
     policies.
     """
-    languages = _language_types()
-    if language not in languages:
+    languages = _registry()
+    if language not in languages.names:
         msg = f"Unknown callable description language: {language!r}"
         raise ConfigError(msg)
     presentation = {
@@ -47,7 +47,7 @@ def _describe(
     }
     try:
         return describe_callable(
-            language=languages[language](),
+            language=languages.load(language)(),
             description={
                 "default": {
                     "name": name,

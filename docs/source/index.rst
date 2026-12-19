@@ -871,13 +871,14 @@ Configuration
       ]
 
 ``literalizer_languages``
-   Limit the available languages to a list of class names from ``literalizer.languages``.
-   By default the list is empty and all languages are available.
-   For example, to load only the Python and C++ backends for directives::
+   By default all languages are available and the extension loads backends as needed.
+   To restrict directives to a subset, list their ``:language:`` keys or class names from ``literalizer.languages``.
+   For example, to allow only Python and C++::
 
-      literalizer_languages = ["Python", "Cpp"]
+      literalizer_languages = ["python", "cpp"]
 
-   Continue to use ``python`` and ``cpp`` as the directive language keys.
+   The equivalent class names are ``Python`` and ``Cpp``.
+   An explicit list also loads these backends before parallel readers start.
 
 ``literalizer_language_defaults``
    Shared format and layout defaults for the directives, grouped by the directive's ``:language:`` value.

@@ -40,18 +40,17 @@ from ._support import (
     _EXTENSION_TO_INPUT_FORMAT,
     _FORMAT_OPTION_GETTERS,
     _HETEROGENEOUS_VALUE_NAME_PARAMETERS,
-    _all_formats,
     _CommonOptions,
     _DirectiveError,
     _enum_member,
     _is_string_list,
     _is_string_object_dict,
-    _language_types,
     _literalize_errors_as_directive_errors,
     _lookup_format,
     _optional_modifiers,
     _parse_record_shape_names,
     _QualifiedImports,
+    _registry,
     config_mapping,
     typed_option,
 )
@@ -178,7 +177,6 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
         so the caller can vary it per attempt for ``auto``; the resolved
         value is never the ``auto`` sentinel.
         """
-        all_formats = _all_formats()
         for option_name in _FORMAT_OPTION_GETTERS:
             if option_name == "heterogeneous-strategy":
                 value = heterogeneous_strategy_value
@@ -193,7 +191,6 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
                             language_name=language_name,
                             directive_name=option_name,
                             format_value=value,
-                            formats=all_formats[option_name],
                         ),
                     },
                 )
@@ -214,7 +211,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
                     "literalizer-invocation directive."
                 )
             )
-        language_cls = _language_types()[language_name]
+        language_cls = _registry().load(language_name)
         for option_name, configured in options.emitter_options.items():
             value = configured
             param_name = option_name.replace("-", "_")
@@ -240,7 +237,7 @@ class _BaseLiteralizerDirective(SphinxDirective, ABC):
         options: _CommonOptions,
     ) -> partial[Language]:
         """Apply default element/key/value type options."""
-        language_cls = _language_types()[language_name]
+        language_cls = _registry().load(language_name)
         for option_name, param_name in _DEFAULT_TYPE_OPTIONS.items():
             value = options.default_type_options.get(option_name)
             if value is not None:

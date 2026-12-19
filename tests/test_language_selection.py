@@ -1,11 +1,18 @@
 """Build-specific language selection."""
 
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
+from textwrap import dedent
 
 import pytest
+from literalizer.languages import ALL_LANGUAGES
 from sphinx.errors import ConfigError
 from sphinx.testing.util import SphinxTestApp
+
+from sphinx_literalizer import LiteralizerDirective
+from sphinx_literalizer._support import LANGUAGE_EXPORTS
 
 
 @pytest.mark.parametrize(
@@ -36,8 +43,10 @@ def test_invalid_selection(
         app.build()
 
 
+@pytest.mark.parametrize(argnames="name", argvalues=["Python", "python"])
 def test_selected_languages(
     *,
+    name: str,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
 ) -> None:
@@ -52,7 +61,7 @@ def test_selected_languages(
         srcdir=tmp_path,
         confoverrides={
             "extensions": ["sphinx_literalizer"],
-            "literalizer_languages": ["Python"],
+            "literalizer_languages": [name],
         },
     )
     app.build()
@@ -62,3 +71,58 @@ def test_selected_languages(
     )
     app.build(force_all=True)
     assert "java" in app.warning.getvalue()
+
+
+def test_export_keys() -> None:
+    """Keep lazy directive keys in sync with every upstream language."""
+    expected = {
+        (
+            cls.__name__.lower()
+            if cls.pygments_name in {None, "text"}
+            else cls.pygments_name
+        ): cls.__name__
+        for cls in ALL_LANGUAGES
+    }
+    assert expected == LANGUAGE_EXPORTS
+
+
+def test_lazy_imports(*, tmp_path: Path) -> None:
+    """An unrestricted build can render Python without importing Rust."""
+    (tmp_path / "conf.py").touch()
+    _ = (tmp_path / "data.json").write_text(data="[1]")
+    _ = (tmp_path / "index.rst").write_text(
+        data=".. literalizer:: data.json\n   :language: python\n   :sequence-format: list\n   :heterogeneous-strategy: auto\n"
+    )
+    script = dedent(
+        text="""
+        import sys
+        from pathlib import Path
+        from sphinx.testing.util import SphinxTestApp
+
+        app = SphinxTestApp(
+            srcdir=Path.cwd(),
+            confoverrides={"extensions": ["sphinx_literalizer"]},
+        )
+        app.build()
+        assert not app.warning.getvalue(), app.warning.getvalue()
+        assert "literalizer.languages.python" in sys.modules
+        assert "literalizer.languages.rust" not in sys.modules
+        """
+    )
+    _ = subprocess.run(  # noqa: S603
+        args=[sys.executable, "-c", script],
+        cwd=tmp_path,
+        check=True,
+    )
+
+
+def test_format_before_language() -> None:
+    """Validate formats outside Sphinx, even before a language is set."""
+    options = LiteralizerDirective.option_spec
+    assert options is not None
+    validate = options["sequence-format"]
+    assert validate("LIST") == "list"
+    with pytest.raises(
+        expected_exception=ValueError, match=r"choose from .*list"
+    ):
+        _ = validate("not-a-format")
