@@ -1085,7 +1085,7 @@ wheels = [
 
 [[package]]
 name = "literalizer"
-version = "2026.11.25.2"
+version = "2026.12.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
@@ -1095,11 +1095,11 @@ dependencies = [
     { name = "ruamel-yaml" },
     { name = "ruamel-yaml-clib", marker = "platform_python_implementation == 'CPython' and sys_platform != 'emscripten'" },
     { name = "tomlkit" },
-    { name = "typing-extensions" },
+    { name = "unopt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/99/fd/2bd9b0a3dabdf93af69120e9c162e76108ae5ce5ef9b610585d1779e461c/literalizer-2026.11.25.2.tar.gz", hash = "sha256:19c3401a05f5216940cabe8e4c928d727226a3d8c9bf04c091302498ae1425ae", size = 16041241, upload-time = "2026-11-25T17:16:31.605Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/2e/523ee363c1bb5fb0cd4fffd2ba0e3ff7af48bbbe397e1bf0db19cb2bb111/literalizer-2026.12.19.tar.gz", hash = "sha256:8dc375a2bebf5e473f4fd955147182b638a89ef6bd2e90f97d22bda04b349e01", size = 16099050, upload-time = "2026-12-19T02:12:31.887Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/48/df0ae48ce71753bce084feb5182f3941beb9f72e6fbda95f06b426cfd371/literalizer-2026.11.25.2-py3-none-any.whl", hash = "sha256:dc84ef6bd28ab28106529cd287ef81b12969fb60bf5f285422266ee9617c1b52", size = 1147943, upload-time = "2026-11-25T17:16:29.793Z" },
+    { url = "https://files.pythonhosted.org/packages/92/8d/5d06dc21eb31dfda623127c074cbddd8fe083b4e1b8d76c5fbbb9c396a76/literalizer-2026.12.19-py3-none-any.whl", hash = "sha256:4eef637e13cf6940081b963a392db22c6220d27934f58c66fcc266faab8025ff", size = 1156529, upload-time = "2026-12-19T02:12:29.226Z" },
 ]
 
 [[package]]
@@ -2523,7 +2523,7 @@ release = [
 requires-dist = [
     { name = "beartype", specifier = "==0.23.1" },
     { name = "docutils" },
-    { name = "literalizer", specifier = "==2026.11.25.2" },
+    { name = "literalizer", specifier = "==2026.12.19" },
     { name = "sphinx", specifier = ">=7.0" },
     { name = "typing-extensions" },
 ]

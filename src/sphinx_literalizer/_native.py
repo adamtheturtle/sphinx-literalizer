@@ -12,7 +12,7 @@ from literalizer import (
     Language,
     LiteralizeResult,
     NewVariable,
-    literalize_invocations,
+    literalize_call,
 )
 
 from ._base import _BaseLiteralizerDirective
@@ -156,7 +156,7 @@ class LiteralizerInvocationDirective(_BaseLiteralizerDirective):
 
         def render(language: Language, /) -> LiteralizeResult:
             """Render one complete native expression per source row."""
-            return literalize_invocations(
+            return literalize_call(
                 source=data.text,
                 input_format=input_format,
                 language=language,
