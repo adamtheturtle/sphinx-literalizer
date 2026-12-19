@@ -870,6 +870,15 @@ Configuration
           "tuple",
       ]
 
+``literalizer_languages``
+   Limit the available languages to a list of class names from ``literalizer.languages``.
+   By default the list is empty and all languages are available.
+   For example, to load only the Python and C++ backends for directives::
+
+      literalizer_languages = ["Python", "Cpp"]
+
+   Continue to use ``python`` and ``cpp`` as the directive language keys.
+
 ``literalizer_language_defaults``
    Shared format and layout defaults for the directives, grouped by the directive's ``:language:`` value.
    Explicit directive options take precedence.

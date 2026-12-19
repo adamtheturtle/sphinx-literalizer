@@ -5,6 +5,7 @@ import json
 import re
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import cache
 from typing import Literal, Protocol, TypeGuard, runtime_checkable
@@ -17,15 +18,17 @@ from literalizer import (
     IdentifierCase,
     InputFormat,
     LanguageCls,
+    languages,
 )
 from literalizer.exceptions import (
     LiteralizerError,
     ParameterCountMismatchError,
     ParseError,
 )
-from literalizer.languages import ALL_LANGUAGES
+from sphinx.application import Sphinx
 from sphinx.config import Config
-from sphinx.errors import ExtensionError
+from sphinx.environment import BuildEnvironment
+from sphinx.errors import ConfigError, ExtensionError
 from typing_extensions import TypedDict
 
 __all__ = (
@@ -174,13 +177,56 @@ def _field_enum_members(
     return ()
 
 
+# Docutils option checks have no reference to the Sphinx application.
+# Keep the current selection local to the build and key every cache by it.
+_selection: ContextVar[tuple[LanguageCls, ...]] = ContextVar(
+    "literalizer_languages", default=()
+)
+
+
 @beartype
-@cache
+def configure_languages(
+    app: Sphinx, _env: BuildEnvironment, _docnames: list[str], /
+) -> None:
+    """Select the requested backends for this build."""
+    names: object = app.config["literalizer_languages"]
+    if not _is_string_list(names):
+        msg = "literalizer_languages must be a list of language class names."
+        raise ConfigError(msg)
+    selected: list[LanguageCls] = []
+    for name in names:
+        # A dynamic lookup invokes the registry's lazy module exports.
+        backend: object = getattr(  # pylint: disable=bad-builtin
+            languages, name, None
+        )
+        if not isinstance(backend, LanguageCls):
+            msg = f"Unknown literalizer language class: {name!r}"
+            raise ConfigError(msg)
+        selected.append(backend)
+    token = _selection.set(tuple(selected))
+
+    def restore(_app: Sphinx, _exception: Exception | None, /) -> None:
+        """Restore the enclosing selection after a nested build."""
+        _selection.reset(token)
+        app.disconnect(listener_id=listener_id)
+
+    listener_id = app.connect(event="build-finished", callback=restore)
+
+
+@beartype
 def _language_types() -> dict[str, LanguageCls]:
     """Map directive language keys to their language classes."""
+    return _types_for(_selection.get())
+
+
+@cache
+def _types_for(selected: tuple[LanguageCls, ...], /) -> dict[str, LanguageCls]:
+    """Load the complete registry only for unrestricted builds."""
     return {
         _language_name(lang_cls=lang_cls): lang_cls
-        for lang_cls in ALL_LANGUAGES
+        for lang_cls in (
+            selected if len(selected) > 0 else languages.ALL_LANGUAGES
+        )
     }
 
 
@@ -250,15 +296,22 @@ _COLLECTION_LAYOUT_VALUES: tuple[str, ...] = tuple(
 
 
 @beartype
-@cache
 def _all_formats() -> dict[str, dict[str, dict[str, enum.Enum]]]:
+    """Return formats for this build."""
+    return _formats_for(_selection.get())
+
+
+@cache
+def _formats_for(
+    selected: tuple[LanguageCls, ...], /
+) -> dict[str, dict[str, dict[str, enum.Enum]]]:
     """Build format lookup dicts for all format options."""
     return {
         option_name: {
             lang_name: {
                 member.name.lower(): member for member in getter(lang_cls)
             }
-            for lang_name, lang_cls in _language_types().items()
+            for lang_name, lang_cls in _types_for(selected).items()
         }
         for option_name, getter in _FORMAT_OPTION_GETTERS.items()
     }
@@ -266,7 +319,9 @@ def _all_formats() -> dict[str, dict[str, dict[str, enum.Enum]]]:
 
 @beartype
 @cache
-def _all_format_values() -> dict[str, tuple[str, ...]]:
+def _all_format_values(
+    selected: tuple[LanguageCls, ...], /
+) -> dict[str, tuple[str, ...]]:
     """Build sorted unique value tuples for all format options."""
     return {
         option_name: tuple(
@@ -278,7 +333,7 @@ def _all_format_values() -> dict[str, tuple[str, ...]]:
                 }
             )
         )
-        for option_name, formats in _all_formats().items()
+        for option_name, formats in _formats_for(selected).items()
     }
 
 
@@ -441,7 +496,7 @@ def _make_format_validator(
         """Validate that *x* is a known value for this format option."""
         return directives.choice(
             argument=x,
-            values=_all_format_values()[option_name],
+            values=_all_format_values(_selection.get())[option_name],
         )
 
     return validator
@@ -475,7 +530,7 @@ def _heterogeneous_strategy_validator(x: str, /) -> str:
         argument=x,
         values=(
             _AUTO_STRATEGY,
-            *_all_format_values()["heterogeneous-strategy"],
+            *_all_format_values(_selection.get())["heterogeneous-strategy"],
         ),
     )
 
