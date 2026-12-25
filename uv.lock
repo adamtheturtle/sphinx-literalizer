@@ -2034,7 +2034,7 @@ dev = [
     { name = "sphinx-pyproject", specifier = "==0.3.0" },
     { name = "sphinx-substitution-extensions", specifier = "==2026.12.12" },
     { name = "sphinx-toolbox", specifier = "==4.4.0" },
-    { name = "sphinxcontrib-spelling", specifier = "==8.1.0" },
+    { name = "sphinxcontrib-spelling", specifier = "==9.1.0" },
     { name = "sphinxcontrib-towncrier", specifier = "==0.5.0a0" },
     { name = "strict-kwargs", specifier = "==2026.12.12" },
     { name = "towncrier", specifier = "==26.9.0" },
@@ -2197,16 +2197,15 @@ wheels = [
 
 [[package]]
 name = "sphinxcontrib-spelling"
-version = "8.1.0"
+version = "9.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyenchant" },
-    { name = "requests" },
     { name = "sphinx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/48/5e/b8f8d3424057d2086c8ff43e6103e93b16d6887dcb2c74cabeeae8a27971/sphinxcontrib_spelling-8.1.0.tar.gz", hash = "sha256:2d27c0d4c63de00b97e7df2299a0b9798fcde1ddf9df7705ae8f5ba3785a123d", size = 33180, upload-time = "2026-12-19T15:52:18.479Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e8/42/e03caef27b9efd0df9ef9ed13a431a9a2c0b49d76153e71b9202c15f38c0/sphinxcontrib_spelling-9.1.0.tar.gz", hash = "sha256:7cf956bed58d246a8d6f7c9e82262d08e0be7ba0b923bcbbcf10af371de75791", size = 90289, upload-time = "2026-12-22T16:50:07.51Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/50/67/2f6e0db71ec3a9ec2ae37646356ae41273a9ca1d5f4f7b489cd4721b42b9/sphinxcontrib_spelling-8.1.0-py3-none-any.whl", hash = "sha256:202639ba6def5febe1af8f21c7749bc7868cb7f0f15ecf9f32c14a05ba463c1c", size = 15132, upload-time = "2026-12-19T15:52:17.408Z" },
+    { url = "https://files.pythonhosted.org/packages/33/e4/d3752ef509e4387f2c77987b3c99db5cf51f84023ba7db226a5f749a6537/sphinxcontrib_spelling-9.1.0-py3-none-any.whl", hash = "sha256:8cea39927b467a35647650c5a3169cf1b9f254101a9dbd588adb90ecd65911bc", size = 15178, upload-time = "2026-12-22T16:50:06.074Z" },
 ]
 
 [[package]]
