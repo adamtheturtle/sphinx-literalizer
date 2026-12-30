@@ -2034,7 +2034,7 @@ dev = [
     { name = "sphinx-pyproject", specifier = "==0.3.0" },
     { name = "sphinx-substitution-extensions", specifier = "==2026.12.12" },
     { name = "sphinx-toolbox", specifier = "==4.4.0" },
-    { name = "sphinxcontrib-spelling", specifier = "==9.1.0" },
+    { name = "sphinxcontrib-spelling", specifier = "==9.2.0" },
     { name = "sphinxcontrib-towncrier", specifier = "==0.5.0a0" },
     { name = "strict-kwargs", specifier = "==2026.12.12" },
     { name = "towncrier", specifier = "==26.9.0" },
@@ -2197,15 +2197,15 @@ wheels = [
 
 [[package]]
 name = "sphinxcontrib-spelling"
-version = "9.1.0"
+version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyenchant" },
     { name = "sphinx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e8/42/e03caef27b9efd0df9ef9ed13a431a9a2c0b49d76153e71b9202c15f38c0/sphinxcontrib_spelling-9.1.0.tar.gz", hash = "sha256:7cf956bed58d246a8d6f7c9e82262d08e0be7ba0b923bcbbcf10af371de75791", size = 90289, upload-time = "2026-12-22T16:50:07.51Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/58/ec/78cd7bf1155c28028ae7db0f70bf093bf1b95782bdcdac23933d495170c7/sphinxcontrib_spelling-9.2.0.tar.gz", hash = "sha256:76b911d1ce33a0a205cc95ee797b84b730cd2beb96423249a0d4932363a5b01d", size = 90677, upload-time = "2026-12-26T22:28:34.208Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/e4/d3752ef509e4387f2c77987b3c99db5cf51f84023ba7db226a5f749a6537/sphinxcontrib_spelling-9.1.0-py3-none-any.whl", hash = "sha256:8cea39927b467a35647650c5a3169cf1b9f254101a9dbd588adb90ecd65911bc", size = 15178, upload-time = "2026-12-22T16:50:06.074Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/65/35d780cfd7f366d0bd21de3651ccd7c02c20aecf4544563d8a42716dad69/sphinxcontrib_spelling-9.2.0-py3-none-any.whl", hash = "sha256:b10ef388a9467f01ca1cc2388a02bcc86cce0986bc93c31d93cd625a8e20fbbb", size = 15255, upload-time = "2026-12-26T22:28:32.82Z" },
 ]
 
 [[package]]
